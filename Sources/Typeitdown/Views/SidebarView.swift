@@ -41,6 +41,30 @@ struct SidebarView: View {
             } else {
                 OutlineSidebarContent(appState: appState)
             }
+
+            Divider().opacity(0.45)
+
+            Button {
+                appState.isSupportSheetPresented = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.pink.opacity(0.85))
+                    Text("Sponsor on GitHub")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Support Typeitdown development on GitHub Sponsors")
         }
         .frame(minWidth: 210, idealWidth: 245, maxWidth: 340)
         .background(appState.theme.chromeBackground)

@@ -238,6 +238,9 @@ struct MainWindowView: View {
             )
         )
         .frame(minWidth: 740, minHeight: 500)
+        .sheet(isPresented: $appState.isSupportSheetPresented) {
+            SupportView()
+        }
     }
 }
 
@@ -635,6 +638,19 @@ private struct BottomStatusBar: View {
                 .padding(12)
                 .frame(width: 195)
             }
+
+            // Discreet Support / GitHub Sponsors trigger
+            Button {
+                appState.isSupportSheetPresented = true
+            } label: {
+                Image(systemName: "heart")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color.pink.opacity(0.85))
+                    .padding(3)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Support Typeitdown on GitHub Sponsors")
         }
         .padding(.horizontal, 12)
         .frame(height: isFloating ? 32 : 28)

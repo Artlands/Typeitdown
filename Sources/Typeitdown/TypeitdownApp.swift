@@ -68,6 +68,14 @@ struct TypeitdownApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1120, height: 760)
         .commands {
+            // MARK: App Menu -> Support
+            CommandGroup(after: .appInfo) {
+                Divider()
+                Button("Support Typeitdown (GitHub Sponsors)…") {
+                    appState.isSupportSheetPresented = true
+                }
+            }
+
             // MARK: File Menu
             CommandGroup(replacing: .newItem) {
                 Button("New Document") {
@@ -297,10 +305,11 @@ struct TypeitdownApp: App {
                     appState.isCheatsheetVisible.toggle()
                 }
                 Divider()
-                Button("Buy Me a Coffee (Ko-fi)…") {
-                    if let url = URL(string: "https://ko-fi.com/artlands") {
-                        NSWorkspace.shared.open(url)
-                    }
+                Button("Support Typeitdown…") {
+                    appState.isSupportSheetPresented = true
+                }
+                Button("Sponsor on GitHub") {
+                    NSWorkspace.shared.open(SupportLinks.githubSponsors)
                 }
             }
         }

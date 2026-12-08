@@ -1,7 +1,8 @@
 # Typeitdown
 
-[![Support on Ko-fi](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ko--fi.com%2Fartlands-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/artlands)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white)](https://github.com/Artlands/Typeitdown/releases)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-artlands-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/artlands)
 
 A native macOS Markdown editor inspired by [Typora](https://typora.io/), combining a lightweight **SwiftUI / AppKit** macOS shell with an offline **Visual & Source Code** Markdown editor and an authentic mechanical **Typewriter Mode**.
 
@@ -45,6 +46,8 @@ Download the latest macOS app bundle from [GitHub Releases](https://github.com/A
 
 > **Note on Gatekeeper**: Since builds are ad-hoc signed, on first launch right-click `Typeitdown.app` → **Open** (or run `xattr -cr /Applications/Typeitdown.app`).
 
+> Typeitdown is completely free and open source. Enjoying it? [**Sponsor on GitHub ♡**](https://github.com/sponsors/Artlands) (2 clicks with your GitHub account, 0% platform fees).
+
 ## Building & Running from Source
 
 Requires **macOS 14+**, **Xcode / Swift 6.0+**, and **Node.js 18+**.
@@ -78,6 +81,9 @@ open build/Typeitdown.app
 
 ## Support
 
-If you enjoy writing with Typeitdown, consider supporting development:
+Typeitdown is free and open source. If it makes your writing more enjoyable, consider sponsoring development:
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ko--fi.com%2Fartlands-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/artlands)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
+[![Buy Me a Coffee](https://img.shields.io/badge/Ko--fi-artlands-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/artlands)
+
+You can also click the **♡ Sponsor** button at the top of this repository, or open **Help → Support Typeitdown…** (or the ♡ icon in the status bar) right inside the app.

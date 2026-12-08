@@ -100,6 +100,7 @@ final class AppState {
     }
 
     var isFullScreen: Bool = false
+    var isSupportSheetPresented: Bool = false
 
     func handleFullScreenChanged(_ entered: Bool) {
         if isFullScreen != entered {
