@@ -2342,6 +2342,10 @@ body.typewriter-mode.tw-compact .tw-hood-seam {
     width: 48px;
     height: 26px;
   }
+  .tw-key-space {
+    width: 220px;
+    height: 20px;
+  }
   .tw-keyboard {
     gap: 4px;
     padding: 6px 10px 5px;

@@ -5,13 +5,26 @@
 
 A native macOS Markdown editor inspired by [Typora](https://typora.io/), combining a lightweight **SwiftUI / AppKit** macOS shell with an offline **Visual & Source Code** Markdown editor and an authentic mechanical **Typewriter Mode**.
 
+<p align="center">
+  <img src="docs/images/typewriter-demo.gif" alt="Typeitdown Mechanical Typewriter Mode Demo — live keystrokes, per-key steel typebars, red ribbon ink, carriage return, and platen knob scrolling" width="820" />
+</p>
+
+## Typewriter Models
+
+Switch instantly between three handcrafted vintage mechanical typewriters (`View → Typewriter Model` or the chassis swatch selector), each with its own hardware finish, keycap geometry, desk & archival paper stock, and synthesized mechanical acoustics:
+
+| Classic Enamel (1950s) | Valentine Red (1969) | Royal Brass (1920s) |
+| :---: | :---: | :---: |
+| ![Classic Enamel (1950s)](docs/images/typewriter-classic.png) | ![Valentine Red (1969)](docs/images/typewriter-valentine.png) | ![Royal Brass (1920s)](docs/images/typewriter-brass.png) |
+| *Hammered sage-charcoal enamel, chrome bezels, cream glass-topped round keys & archival warm cotton stock* | *Glossy vermilion ABS shell, pop-orange ribbon spools, concave matte-black squircle keys & crisp studio paper* | *Piano-black japanned cast iron, gold pinstripes, antique brass hardware, gilded black glass keys & aged parchment* |
+
 ## Features
 
 - **Seamless Visual Editing + Source Code Mode (`⌘/`)**
   - Type Markdown naturally (`# `, `**bold**`, `- [ ] `, ```` ```swift ````, `$$`, `$E=mc^2$`) and see instant rich formatting.
   - Switch seamlessly to a syntax-highlighted **CodeMirror 6** Source Code editor with `⌘/`, preserving exact caret position in both directions.
 - **Mechanical Typewriter Mode (`F9`)**
-  - Choose between three vintage mechanical typewriters—**Classic Enamel (1950s)**, **Valentine Red (1969)**, and **Royal Brass (1920s)**—each with its own chassis finish, sculpted keycap style, desk & archival paper aesthetic, and distinct offline synthesized mechanical audio.
+  - Three vintage mechanical typewriters—**Classic Enamel (1950s)**, **Valentine Red (1969)**, and **Royal Brass (1920s)**—each with distinct offline synthesized mechanical audio.
   - Features an interactive sculpted carriage return lever, **scroll-animated knurled platen knobs** (drag or scroll either knob to feed paper), counter-rotating paper-bail pinch rollers, a **33-bar forged steel typebar basket** where each key swings its own individual bar out of the fan, rotating perforated ribbon spools, tracking ribbon vibrator, and per-character **Black / Red / Sepia** ribbon ink.
 - **Workspace File Tree & Live Document Outline (`⇧⌘L`)**
   - Open any folder (`⇧⌘O`), filter files, create/rename/trash Markdown files & subfolders, or jump across headings in a live-tracked outline.
@@ -61,6 +74,7 @@ open build/Typeitdown.app
 - `WebEditor/` — TypeScript + Vite editor bundle (TipTap/ProseMirror Visual editor, CodeMirror 6 Source Mode, mechanical Typewriter stage & Web Audio synthesizer, KaTeX, Mermaid, Lowlight, themes).
 - `Sources/Typeitdown/` — Native SwiftUI/AppKit macOS application, menus, sidebar, Find & Replace bar, custom `WKURLSchemeHandler`s, and PDF/HTML export.
 - `scripts/` — Icon generator (`AppIcon.icns`) and `.app` bundler.
+- `docs/images/` — README showcase figures and animated typewriter demo.
 
 ## Support
 
