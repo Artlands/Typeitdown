@@ -311,6 +311,9 @@ struct TypeitdownApp: App {
                 Button("Sponsor on GitHub") {
                     NSWorkspace.shared.open(SupportLinks.githubSponsors)
                 }
+                Button("Donate via PayPal") {
+                    NSWorkspace.shared.open(SupportLinks.paypal)
+                }
             }
         }
     }

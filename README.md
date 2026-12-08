@@ -1,8 +1,8 @@
 # Typeitdown
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
+[![Donate via PayPal](https://img.shields.io/badge/PayPal-paypal.me%2Flijie0416-00457C?logo=paypal&logoColor=white)](https://paypal.me/lijie0416)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white)](https://github.com/Artlands/Typeitdown/releases)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-artlands-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/artlands)
 
 A native macOS Markdown editor inspired by [Typora](https://typora.io/), combining a lightweight **SwiftUI / AppKit** macOS shell with an offline **Visual & Source Code** Markdown editor and an authentic mechanical **Typewriter Mode**.
 
@@ -46,7 +46,7 @@ Download the latest macOS app bundle from [GitHub Releases](https://github.com/A
 
 > **Note on Gatekeeper**: Since builds are ad-hoc signed, on first launch right-click `Typeitdown.app` → **Open** (or run `xattr -cr /Applications/Typeitdown.app`).
 
-> Typeitdown is completely free and open source. Enjoying it? [**Sponsor on GitHub ♡**](https://github.com/sponsors/Artlands) (2 clicks with your GitHub account, 0% platform fees).
+> Typeitdown is completely free and open source. Enjoying it? [**Sponsor on GitHub ♡**](https://github.com/sponsors/Artlands) or [**Donate via PayPal**](https://paypal.me/lijie0416).
 
 ## Building & Running from Source
 
@@ -84,6 +84,6 @@ open build/Typeitdown.app
 Typeitdown is free and open source. If it makes your writing more enjoyable, consider sponsoring development:
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
-[![Buy Me a Coffee](https://img.shields.io/badge/Ko--fi-artlands-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/artlands)
+[![Donate via PayPal](https://img.shields.io/badge/Donate%20via%20PayPal-paypal.me%2Flijie0416-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/lijie0416)
 
 You can also click the **♡ Sponsor** button at the top of this repository, or open **Help → Support Typeitdown…** (or the ♡ icon in the status bar) right inside the app.
