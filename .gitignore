@@ -1,0 +1,6 @@
+.build/
+.swiftpm/
+build/
+WebEditor/node_modules/
+Sources/Typeitdown/Resources/WebEditor/
+.DS_Store

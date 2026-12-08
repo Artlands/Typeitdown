@@ -1,0 +1,2870 @@
+/* ============================================================================
+   Typeitdown Typora-Inspired Themes & Editor Styles
+   Themes: light | dark | newsprint | github
+   ============================================================================ */
+
+:root {
+  --editor-zoom: 1;
+  --editor-paper-width: 820px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --transition-fast: 150ms ease;
+
+  /* Default (GitHub) */
+  --bg-page: #ffffff;
+  --bg-elevated: #f6f8fa;
+  --bg-code: #f6f8fa;
+  --bg-inline-code: rgba(175, 184, 193, 0.22);
+  --bg-selection: rgba(9, 105, 218, 0.16);
+  --bg-highlight: #fff3a3;
+  --bg-toolbar: rgba(255, 255, 255, 0.94);
+  --bg-table-stripe: #f6f8fa;
+  --bg-table-header: #f6f8fa;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d0d7de;
+  --text-primary: #1f2328;
+  --text-secondary: #59636e;
+  --text-muted: #8c959f;
+  --md-heading: #1f2328;
+  --md-link: #0969da;
+  --md-code-fg: #1f2328;
+  --md-muted: #6e7781;
+  --accent: #0969da;
+  --blockquote-border: #d0d7de;
+  --blockquote-fg: #59636e;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* Syntax highlighting (Light / GitHub) */
+  --hljs-comment: #6e7781;
+  --hljs-keyword: #cf222e;
+  --hljs-string: #0a3069;
+  --hljs-number: #0550ae;
+  --hljs-title: #8250df;
+  --hljs-attr: #0550ae;
+  --hljs-built-in: #953800;
+  --hljs-meta: #116329;
+}
+
+/* Light (Minimal macOS) */
+html[data-theme="light"] {
+  --bg-page: #fcfcfc;
+  --bg-elevated: #f3f4f6;
+  --bg-code: #f4f5f7;
+  --bg-inline-code: rgba(15, 23, 42, 0.07);
+  --bg-selection: rgba(0, 122, 255, 0.16);
+  --bg-highlight: #fef08a;
+  --bg-toolbar: rgba(252, 252, 252, 0.95);
+  --bg-table-stripe: #f9fafb;
+  --bg-table-header: #f3f4f6;
+  --border-subtle: #eceef2;
+  --border-strong: #d8dce3;
+  --text-primary: #1d1d1f;
+  --text-secondary: #515154;
+  --text-muted: #86868b;
+  --md-heading: #111111;
+  --md-link: #0066cc;
+  --md-code-fg: #24292f;
+  --md-muted: #86868b;
+  --accent: #007aff;
+  --blockquote-border: #007aff;
+  --blockquote-fg: #515154;
+}
+
+/* Dark (Typora Night inspired) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #1e2227;
+  --bg-elevated: #252a31;
+  --bg-code: #262b33;
+  --bg-inline-code: rgba(148, 163, 184, 0.16);
+  --bg-selection: rgba(88, 166, 255, 0.25);
+  --bg-highlight: rgba(250, 204, 21, 0.28);
+  --bg-toolbar: rgba(37, 42, 49, 0.95);
+  --bg-table-stripe: #232830;
+  --bg-table-header: #292f38;
+  --border-subtle: #2f3640;
+  --border-strong: #3d4654;
+  --text-primary: #d8dee9;
+  --text-secondary: #9aa5b4;
+  --text-muted: #6c7788;
+  --md-heading: #eceff4;
+  --md-link: #6cb6ff;
+  --md-code-fg: #e2e8f0;
+  --md-muted: #7b8698;
+  --accent: #6cb6ff;
+  --blockquote-border: #4c566a;
+  --blockquote-fg: #9aa5b4;
+
+  --hljs-comment: #768390;
+  --hljs-keyword: #f47067;
+  --hljs-string: #96d0ff;
+  --hljs-number: #6cb6ff;
+  --hljs-title: #dcbdfb;
+  --hljs-attr: #6cb6ff;
+  --hljs-built-in: #f69d50;
+  --hljs-meta: #8ddb8c;
+}
+
+/* Newsprint (Classic Typora Newsprint serif theme) */
+html[data-theme="newsprint"] {
+  --bg-page: #f3f2ee;
+  --bg-elevated: #eae8e1;
+  --bg-code: #ebe9e2;
+  --bg-inline-code: rgba(100, 90, 75, 0.1);
+  --bg-selection: rgba(139, 92, 46, 0.18);
+  --bg-highlight: #f7e49c;
+  --bg-toolbar: rgba(243, 242, 238, 0.96);
+  --bg-table-stripe: #eceae3;
+  --bg-table-header: #e6e3da;
+  --border-subtle: #dedad0;
+  --border-strong: #c8c3b6;
+  --text-primary: #262523;
+  --text-secondary: #5c5852;
+  --text-muted: #8a857c;
+  --md-heading: #1b1a18;
+  --md-link: #7c4d25;
+  --md-code-fg: #3b3732;
+  --md-muted: #78736a;
+  --accent: #8c5a2b;
+  --blockquote-border: #b8b2a3;
+  --blockquote-fg: #5c5852;
+  --font-body: "Charter", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-heading: "Charter", "Iowan Old Style", Georgia, serif;
+}
+
+/* ============================================================================
+   Base Layout
+   ============================================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app-shell {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.editor-surface {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  position: relative;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Auto-hiding scrollbars: invisible while idle, appear cleanly when scrolling or hovering edge */
+.editor-surface::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+.editor-surface::-webkit-scrollbar-track,
+.editor-surface::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.editor-surface::-webkit-scrollbar-button {
+  display: none;
+}
+
+.editor-surface::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+}
+
+.editor-surface.is-scrolling::-webkit-scrollbar-thumb {
+  background-color: rgba(110, 110, 115, 0.34);
+}
+
+.editor-surface.is-scrolling::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(110, 110, 115, 0.56);
+}
+
+html[data-theme="dark"] .editor-surface.is-scrolling::-webkit-scrollbar-thumb,
+body.typewriter-mode .editor-surface.is-scrolling::-webkit-scrollbar-thumb {
+  background-color: rgba(235, 224, 204, 0.28);
+}
+
+html[data-theme="dark"] .editor-surface.is-scrolling::-webkit-scrollbar-thumb:hover,
+body.typewriter-mode .editor-surface.is-scrolling::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(235, 224, 204, 0.48);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================================
+   WYSIWYG Prose Typography (Typora Aesthetics)
+   ============================================================================ */
+
+#wysiwyg-editor {
+  width: var(--editor-paper-width);
+  margin: 0 auto;
+  padding: 44px 48px 160px;
+  min-height: 100%;
+  zoom: var(--editor-zoom);
+}
+
+.typeitdown-prose {
+  outline: none;
+  min-height: 60vh;
+}
+
+.typeitdown-prose ::selection {
+  background: var(--bg-selection);
+}
+
+.typeitdown-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-muted);
+  pointer-events: none;
+  height: 0;
+}
+
+/* Headings */
+.typeitdown-prose h1,
+.typeitdown-prose h2,
+.typeitdown-prose h3,
+.typeitdown-prose h4,
+.typeitdown-prose h5,
+.typeitdown-prose h6 {
+  font-family: var(--font-heading);
+  color: var(--md-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1.55em;
+  margin-bottom: 0.6em;
+  letter-spacing: -0.015em;
+}
+
+.typeitdown-prose h1:first-child,
+.typeitdown-prose h2:first-child {
+  margin-top: 0.2em;
+}
+
+.typeitdown-prose h1 {
+  font-size: 2.05em;
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.typeitdown-prose h2 {
+  font-size: 1.52em;
+  padding-bottom: 0.22em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.typeitdown-prose h3 {
+  font-size: 1.25em;
+}
+
+.typeitdown-prose h4 {
+  font-size: 1.08em;
+}
+
+.typeitdown-prose h5 {
+  font-size: 0.96em;
+}
+
+.typeitdown-prose h6 {
+  font-size: 0.88em;
+  color: var(--text-secondary);
+}
+
+html[data-theme="newsprint"] .typeitdown-prose h1 {
+  text-align: center;
+  border-bottom: 2px double var(--border-strong);
+  padding-bottom: 0.4em;
+}
+
+/* Paragraphs & Inline Formatting */
+.typeitdown-prose p {
+  margin: 0.72em 0;
+}
+
+.typeitdown-prose a {
+  color: var(--md-link);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.typeitdown-prose a:hover {
+  border-bottom-color: var(--md-link);
+}
+
+.typeitdown-prose strong {
+  font-weight: 650;
+}
+
+.typeitdown-prose mark {
+  background-color: var(--bg-highlight);
+  color: inherit;
+  padding: 0.06em 0.24em;
+  border-radius: 3px;
+}
+
+.typeitdown-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background-color: var(--bg-inline-code);
+  color: var(--md-code-fg);
+  padding: 0.14em 0.38em;
+  border-radius: 4px;
+}
+
+/* Blockquotes */
+.typeitdown-prose blockquote {
+  margin: 1.1em 0;
+  padding: 0.15em 0 0.15em 1.1em;
+  border-left: 3.5px solid var(--blockquote-border);
+  color: var(--blockquote-fg);
+}
+
+.typeitdown-prose blockquote p {
+  margin: 0.4em 0;
+}
+
+/* Horizontal Rule */
+.typeitdown-prose hr {
+  border: none;
+  border-top: 1.5px solid var(--border-strong);
+  margin: 1.8em 0;
+}
+
+/* Lists & Task Lists */
+.typeitdown-prose ul,
+.typeitdown-prose ol {
+  padding-left: 1.65em;
+  margin: 0.7em 0;
+}
+
+.typeitdown-prose li {
+  margin: 0.28em 0;
+}
+
+.typeitdown-prose li > p {
+  margin: 0.2em 0;
+}
+
+.typeitdown-prose ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+
+.typeitdown-prose ul[data-type="taskList"] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
+}
+
+.typeitdown-prose ul[data-type="taskList"] > li > label {
+  flex: 0 0 auto;
+  margin-top: 0.34em;
+  user-select: none;
+}
+
+.typeitdown-prose ul[data-type="taskList"] > li > label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.typeitdown-prose ul[data-type="taskList"] > li > div {
+  flex: 1 1 auto;
+}
+
+.typeitdown-prose ul[data-type="taskList"] > li > div > p {
+  margin: 0.1em 0;
+}
+
+.typeitdown-prose ul[data-type="taskList"] > li[data-checked="true"] > div > p {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* Images */
+.typeitdown-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  display: block;
+  margin: 1.2em auto;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* ============================================================================
+   Interactive Tables + Floating Table Toolbar
+   ============================================================================ */
+
+.typeitdown-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.25em 0;
+  table-layout: auto;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.typeitdown-prose th,
+.typeitdown-prose td {
+  border: 1px solid var(--border-strong);
+  padding: 0.52em 0.8em;
+  vertical-align: top;
+  min-width: 72px;
+  position: relative;
+}
+
+.typeitdown-prose th {
+  background-color: var(--bg-table-header);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: left;
+}
+
+.typeitdown-prose td {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.typeitdown-prose tr:nth-child(even) td {
+  background-color: var(--bg-table-stripe);
+}
+
+.typeitdown-prose .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg-selection);
+  pointer-events: none;
+}
+
+.typeitdown-prose th p,
+.typeitdown-prose td p {
+  margin: 0;
+}
+
+.floating-toolbar {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: var(--bg-toolbar);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.floating-toolbar button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.floating-toolbar button:hover {
+  background: var(--bg-elevated);
+}
+
+.floating-toolbar button.danger:hover {
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+}
+
+.floating-toolbar .toolbar-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-strong);
+  margin: 0 2px;
+}
+
+/* ============================================================================
+   Code Blocks & Mermaid Diagrams
+   ============================================================================ */
+
+.code-block-wrapper {
+  margin: 1.2em 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-code);
+  overflow: hidden;
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  user-select: none;
+}
+
+.code-lang-select {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+}
+
+.code-lang-select:hover {
+  background: var(--bg-inline-code);
+  color: var(--text-primary);
+}
+
+.code-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-action-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.code-action-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-page);
+}
+
+.code-block-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  line-height: 1.55;
+  background: transparent;
+}
+
+.code-block-pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0;
+  font-size: inherit;
+  color: var(--md-code-fg);
+}
+
+/* Highlight.js token colors */
+.hljs-comment,
+.hljs-quote { color: var(--hljs-comment); font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst { color: var(--hljs-keyword); font-weight: 500; }
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp { color: var(--hljs-string); }
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable { color: var(--hljs-number); }
+.hljs-title,
+.hljs-section,
+.hljs-function { color: var(--hljs-title); }
+.hljs-attr,
+.hljs-attribute,
+.hljs-property { color: var(--hljs-attr); }
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title { color: var(--hljs-built-in); }
+.hljs-meta,
+.hljs-tag { color: var(--hljs-meta); }
+
+/* Mermaid Diagram Rendering */
+.mermaid-preview {
+  padding: 20px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-page);
+  cursor: pointer;
+  overflow-x: auto;
+}
+
+.mermaid-preview svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-empty,
+.mermaid-error {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+.mermaid-empty {
+  color: var(--text-muted);
+}
+
+.mermaid-error {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+/* ============================================================================
+   LaTeX Math Blocks & Inline Math (KaTeX)
+   ============================================================================ */
+
+.math-block-wrapper {
+  margin: 1.25em 0;
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast);
+}
+
+.math-block-wrapper.is-editing {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  padding: 8px 12px 12px;
+}
+
+.math-block-editor {
+  margin-bottom: 10px;
+}
+
+.math-delim {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.math-textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: var(--bg-code);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 5px;
+  margin: 4px 0;
+}
+
+.math-block-preview {
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+
+.math-block-preview:hover {
+  background: var(--bg-elevated);
+}
+
+.math-empty {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9em;
+}
+
+.math-error {
+  color: #dc2626;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.math-inline-wrapper {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.math-inline-preview {
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 3px;
+  transition: background-color var(--transition-fast);
+}
+
+.math-inline-preview:hover {
+  background: var(--bg-inline-code);
+}
+
+.math-inline-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg-toolbar);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+
+.math-delim-inline {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.math-inline-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  min-width: 150px;
+}
+
+/* ============================================================================
+   Focus Mode (Typora signature dimming of non-active blocks)
+   ============================================================================ */
+
+body.focus-mode .typeitdown-prose > * {
+  opacity: 0.26;
+  transition: opacity 200ms ease;
+}
+
+body.focus-mode .typeitdown-prose > *.has-focus-block,
+body.focus-mode .typeitdown-prose > *:hover {
+  opacity: 1;
+}
+
+body.focus-mode .cm-line {
+  opacity: 0.3;
+  transition: opacity 160ms ease;
+}
+
+body.focus-mode .cm-line.cm-activeLine {
+  opacity: 1;
+}
+
+/* ============================================================================
+   Search Highlights (WYSIWYG & Source Mode)
+   ============================================================================ */
+
+.search-match {
+  background-color: rgba(250, 204, 21, 0.42);
+  border-radius: 2px;
+}
+
+.search-match-current {
+  background-color: rgba(249, 115, 22, 0.72);
+  color: #ffffff;
+  border-radius: 2px;
+}
+
+/* ============================================================================
+   Source Code Mode (CodeMirror 6)
+   ============================================================================ */
+
+#source-container {
+  background: var(--bg-page);
+}
+
+#source-editor {
+  width: 900px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 20px 24px 120px;
+  zoom: var(--editor-zoom);
+}
+
+.cm-editor {
+  height: 100%;
+  background: transparent !important;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  outline: none !important;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+.cm-gutters {
+  background: transparent !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  color: var(--text-muted) !important;
+  padding-right: 6px;
+}
+
+.cm-activeLine {
+  background: var(--bg-elevated) !important;
+}
+
+.cm-activeLineGutter {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+.cm-cursor {
+  border-left-color: var(--accent) !important;
+}
+
+.cm-selectionBackground {
+  background: var(--bg-selection) !important;
+}
+
+/* ============================================================================
+   Mechanical Typewriter Interface (body.typewriter-mode)
+   Authentic vintage typewriter: paper emerges ONLY above the cylindrical platen,
+   with carriage return lever, paper bail, ribbon vibrator, semicircular steel
+   typebar basket, rotating ribbon spools, and animated round mechanical keys.
+   ============================================================================ */
+
+body.typewriter-mode {
+  --tw-zoom: 1;
+  --tw-note-left: 0px;
+  --tw-note-right: 0px;
+  --tw-shift-x: 0px;
+  --tw-base-machine-height: 304px;
+  --tw-machine-height: calc(var(--tw-base-machine-height) * var(--tw-zoom));
+  --tw-desk-bg: radial-gradient(ellipse at 50% 24%, #3d362e 0%, #24201c 66%, #171512 100%);
+  --tw-paper-bg: #f8f3e6;
+  --tw-paper-edge: #dfd6c0;
+  --tw-ink: #201d19;
+  --tw-ink-muted: #6c655b;
+  --tw-margin-rule: rgba(186, 68, 62, 0.24);
+  --tw-font: "American Typewriter", "Courier Prime", "Courier New", ui-monospace, monospace;
+}
+
+body.typewriter-mode.tw-has-note.tw-note-right {
+  --tw-note-right: 286px;
+  --tw-note-left: 0px;
+  --tw-shift-x: -143px;
+  --tw-desk-bg: radial-gradient(ellipse at calc(50% - 143px) 24%, #3d362e 0%, #24201c 66%, #171512 100%);
+}
+
+body.typewriter-mode.tw-has-note.tw-note-left {
+  --tw-note-left: 286px;
+  --tw-note-right: 0px;
+  --tw-shift-x: 143px;
+  --tw-desk-bg: radial-gradient(ellipse at calc(50% + 143px) 24%, #3d362e 0%, #24201c 66%, #171512 100%);
+}
+
+body.typewriter-mode.tw-compact {
+  --tw-base-machine-height: 112px;
+}
+
+/* Per-character ribbon ink marks (only affect text typed with that ribbon) */
+.typeitdown-prose span[data-tw-ink="red"],
+.tw-ink-red {
+  color: #a62420 !important;
+}
+
+.typeitdown-prose span[data-tw-ink="sepia"],
+.tw-ink-sepia {
+  color: #6e4522 !important;
+}
+
+html[data-theme="dark"] body:not(.typewriter-mode) .typeitdown-prose span[data-tw-ink="red"] {
+  color: #f07167 !important;
+}
+
+html[data-theme="dark"] body:not(.typewriter-mode) .typeitdown-prose span[data-tw-ink="sepia"] {
+  color: #d4a373 !important;
+}
+
+body.typewriter-mode,
+body.typewriter-mode #app-shell {
+  background: var(--tw-desk-bg) !important;
+}
+
+/* Paper viewport stops right at the top of the platen roller!
+   Keep the scroller transparent & padding-invariant so WebKit never caches stale desk/paper tiles.
+   10px left padding balances the 10px right scrollbar gutter so the paper centers dead-on with the platen. */
+body.typewriter-mode .editor-surface,
+body.typewriter-mode #source-container {
+  height: calc(100% - var(--tw-machine-height));
+  background: transparent !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-shadow: none;
+  padding-left: 10px;
+  padding-right: 0;
+}
+
+body.typewriter-mode #wysiwyg-editor,
+body.typewriter-mode #source-editor {
+  width: 720px;
+  max-width: none;
+  min-height: 100%;
+  margin: calc(max(0px, 100vh - var(--tw-machine-height) - 116px) / var(--tw-zoom)) auto 0;
+  padding: 44px 62px calc(80px / var(--tw-zoom)) 72px;
+  zoom: var(--tw-zoom);
+  transform: translate3d(calc(var(--tw-shift-x) / var(--tw-zoom)), 0, 0);
+  will-change: transform;
+  background-color: var(--tw-paper-bg);
+  background-image:
+    linear-gradient(90deg, transparent 0, transparent 54px, var(--tw-margin-rule) 54px, var(--tw-margin-rule) 55px, transparent 55px),
+    repeating-linear-gradient(180deg, rgba(120, 102, 74, 0.018) 0px, rgba(120, 102, 74, 0.018) 1px, transparent 1px, transparent 4px);
+  color: var(--tw-ink);
+  font-family: var(--tw-font);
+  border-top: 1px solid var(--tw-paper-edge);
+  border-left: 1px solid var(--tw-paper-edge);
+  border-right: 1px solid var(--tw-paper-edge);
+  border-radius: 2px 2px 0 0;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 12px 42px rgba(0, 0, 0, 0.58),
+    inset 0 0 32px rgba(139, 118, 86, 0.08),
+    inset 0 -22px 24px -14px rgba(32, 26, 18, 0.22);
+}
+
+body.typewriter-mode .typeitdown-prose {
+  font-family: var(--tw-font);
+  color: var(--tw-ink);
+  line-height: 1.82;
+  letter-spacing: 0.012em;
+  text-shadow: 0 0 0.45px rgba(30, 26, 22, 0.22);
+}
+
+body.typewriter-mode .typeitdown-prose h1,
+body.typewriter-mode .typeitdown-prose h2,
+body.typewriter-mode .typeitdown-prose h3,
+body.typewriter-mode .typeitdown-prose h4,
+body.typewriter-mode .typeitdown-prose h5,
+body.typewriter-mode .typeitdown-prose h6 {
+  font-family: var(--tw-font);
+  color: var(--tw-ink);
+  letter-spacing: 0.02em;
+  border-bottom-color: rgba(80, 68, 52, 0.28);
+}
+
+body.typewriter-mode .typeitdown-prose h1 {
+  text-transform: uppercase;
+  font-size: 1.58em;
+  border-bottom: 2px double rgba(80, 68, 52, 0.42);
+}
+
+body.typewriter-mode .typeitdown-prose h2 {
+  font-size: 1.28em;
+}
+
+body.typewriter-mode .typeitdown-prose p,
+body.typewriter-mode .typeitdown-prose li {
+  color: var(--tw-ink);
+}
+
+body.typewriter-mode .typeitdown-prose blockquote {
+  border-left-color: rgba(80, 68, 52, 0.4);
+  color: var(--tw-ink-muted);
+}
+
+body.typewriter-mode .typeitdown-prose a {
+  color: var(--tw-ink);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+body.typewriter-mode .typeitdown-prose code {
+  background: rgba(80, 68, 52, 0.09);
+  color: var(--tw-ink);
+}
+
+body.typewriter-mode .typeitdown-prose table,
+body.typewriter-mode .typeitdown-prose th,
+body.typewriter-mode .typeitdown-prose td {
+  border-color: rgba(80, 68, 52, 0.35);
+  color: var(--tw-ink);
+}
+
+body.typewriter-mode .typeitdown-prose th {
+  background: rgba(80, 68, 52, 0.08);
+}
+
+body.typewriter-mode .typeitdown-prose td {
+  background: transparent;
+}
+
+body.typewriter-mode .typeitdown-prose tr:nth-child(even) td {
+  background: rgba(80, 68, 52, 0.035);
+}
+
+body.typewriter-mode .code-block-wrapper {
+  background: rgba(80, 68, 52, 0.055);
+  border-color: rgba(80, 68, 52, 0.25);
+}
+
+body.typewriter-mode .code-block-header {
+  background: rgba(80, 68, 52, 0.08);
+  border-bottom-color: rgba(80, 68, 52, 0.22);
+}
+
+body.typewriter-mode .code-block-pre code {
+  color: var(--tw-ink);
+}
+
+body.typewriter-mode .mermaid-preview {
+  background: rgba(255, 252, 245, 0.7);
+}
+
+body.typewriter-mode #source-editor {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+body.typewriter-mode #source-editor .cm-editor {
+  font-family: var(--tw-font);
+  color: var(--tw-ink);
+}
+
+body.typewriter-mode #source-editor .cm-content {
+  padding-top: 44px;
+  padding-bottom: calc(80px / var(--tw-zoom));
+}
+
+body.typewriter-mode #source-editor .cm-activeLine {
+  background: rgba(186, 68, 62, 0.07) !important;
+}
+
+/* ============================================================================
+   Physical Typewriter Machine Deck (Fixed Bottom Housing)
+   ============================================================================ */
+
+.tw-machine {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--tw-machine-height);
+  padding-left: var(--tw-note-left);
+  padding-right: var(--tw-note-right);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  user-select: none;
+  background: linear-gradient(180deg, rgba(22, 19, 17, 0) 0%, rgba(20, 18, 16, 0.96) 24px, #151311 100%);
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+/* While dragging text selection on the paper, never let the fixed machine deck steal pointer events */
+body.typewriter-mode.tw-pointer-selecting .tw-machine,
+body.typewriter-mode.tw-pointer-selecting .tw-machine * {
+  pointer-events: none !important;
+}
+
+/* Inner fixed-geometry assembly scaled upward from the bottom edge (avoids WebKit fixed+zoom clipping) */
+.tw-machine-inner {
+  width: 876px;
+  height: var(--tw-base-machine-height);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform: scale(var(--tw-zoom));
+  transform-origin: center bottom;
+}
+
+/* 1. Carriage Assembly: Return Lever + Cylindrical Platen Roller + Paper Bail */
+.tw-machine {
+  --tw-lever-hi: #ffffff;
+  --tw-lever-mid: #cac6be;
+  --tw-lever-lo: #66625b;
+  --tw-paddle-hi: #ffffff;
+  --tw-paddle-mid: #d8d4cc;
+  --tw-paddle-lo: #7a766e;
+  --tw-basket-rim-hi: #b8b2a8;
+  --tw-basket-rim-mid: #5b5750;
+  --tw-felt-hi: #8c2a26;
+  --tw-felt-lo: #471210;
+}
+
+.tw-carriage-assembly {
+  position: relative;
+  width: min(848px, calc(100% - 8px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  margin-bottom: -4px;
+  z-index: 4;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tw-machine.is-returning .tw-carriage-assembly {
+  transform: translateX(12px);
+}
+
+/* Subtle rear chrome paper-table lip & sliding margin stops tucked behind the platen */
+.tw-carriage-rail {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  top: -5px;
+  height: 7px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #5e5a54 0%, #2a2825 55%, #121110 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tw-margin-stop {
+  position: absolute;
+  top: -4px;
+  width: 14px;
+  height: 9px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #f2efe9 0%, #a8a39a 55%, #5d5952 100%);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.tw-margin-stop-left {
+  left: 26px;
+}
+
+.tw-margin-stop-right {
+  right: 26px;
+}
+
+/* Sculpted Curved Chrome/Brass Carriage Return Lever on Left */
+.tw-return-lever {
+  position: absolute;
+  left: 10px;
+  top: -30px;
+  width: 86px;
+  height: 44px;
+  cursor: pointer;
+  transform-origin: 26px 39px;
+  transition: transform 180ms cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 7;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+}
+
+.tw-return-lever:hover {
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.75)) brightness(1.06);
+}
+
+.tw-return-lever.is-pulling {
+  transform: rotate(22deg) translateX(16px);
+}
+
+.tw-return-lever-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Platen Roller Row */
+.tw-platen-row {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3D Cylindrical Knurled Platen Knobs (GPU-composited scroll animation + interactive drag) */
+.tw-platen-knob {
+  position: relative;
+  width: 30px;
+  height: 34px;
+  border-radius: 5px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  cursor: ns-resize;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.75),
+    0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  contain: layout style paint;
+  transition: border-color 110ms ease;
+}
+
+.tw-platen-knob:hover {
+  border-color: rgba(255, 248, 232, 0.42);
+}
+
+.tw-platen-knob.is-dragging {
+  border-color: rgba(246, 224, 174, 0.6);
+}
+
+/* Outer domed end cap (variable line-spacer button) */
+.tw-knob-cap {
+  width: 6px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #98948c 0%, #595651 28%, #262523 68%, #100f0e 100%);
+  box-shadow: inset 1px 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.tw-knob-left .tw-knob-cap {
+  border-right: 1px solid rgba(0, 0, 0, 0.65);
+}
+
+.tw-knob-right .tw-knob-cap {
+  border-left: 1px solid rgba(0, 0, 0, 0.65);
+}
+
+/* Clipped strip containers for pure GPU translate3d rolling (zero repaint on scroll) */
+.tw-knob-knurl-clip {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background-color: #191817;
+}
+
+.tw-knob-collar-clip {
+  position: relative;
+  width: 5px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #7c7870;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Animated horizontal knurling ridges (oversized 6px-periodic strip moved via translate3d) */
+.tw-knob-knurl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    #524f4a 0px,
+    #353330 1.4px,
+    #11100f 2.8px,
+    #1e1d1b 4.5px,
+    #524f4a 6px
+  );
+  background-size: 100% 6px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Inner machined chrome/brass notched collar that also turns in lockstep */
+.tw-knob-collar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    #f2efe8 0px,
+    #b6b2a8 1.5px,
+    #4c4944 3px,
+    #8c8880 5px,
+    #f2efe8 6px
+  );
+  background-size: 100% 6px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Fixed 3D cylindrical specular highlight & under-shadow overlay (creates true rotating drum depth) */
+.tw-knob-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 18%,
+    rgba(255, 255, 255, 0.02) 38%,
+    rgba(0, 0, 0, 0.12) 56%,
+    rgba(0, 0, 0, 0.56) 82%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
+}
+
+/* Machined steel platen axle shaft */
+.tw-platen-shaft {
+  width: 11px;
+  height: 9px;
+  background: linear-gradient(180deg, #ffffff 0%, #c6c2ba 28%, #6d6962 66%, #2e2c29 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.75);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+/* Machined steel carriage end-cheeks flanking the rubber platen */
+.tw-carriage-cheek {
+  width: 9px;
+  height: 34px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #d8d4cc 0%, #8f8a82 22%, #4a4742 62%, #242220 100%);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    0 5px 10px rgba(0, 0, 0, 0.7);
+}
+
+.tw-cheek-left {
+  border-radius: 3px 1px 1px 3px;
+}
+
+.tw-cheek-right {
+  border-radius: 1px 3px 3px 1px;
+}
+
+/* Vulcanized Rubber Platen Roller Cylinder */
+.tw-platen-roller {
+  position: relative;
+  flex: 1;
+  height: 32px;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    #4c4945 0%,
+    #312f2c 14%,
+    #22201e 32%,
+    #151413 58%,
+    #0b0a09 82%,
+    #24221f 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  border-bottom: 1px solid #060605;
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.75),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Subtle rolling vulcanized rubber micro-striations synced to paper scroll via GPU translate3d */
+.tw-platen-grain-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.tw-platen-rubber-grain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: -10px;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    rgba(0, 0, 0, 0.18) 1px,
+    rgba(0, 0, 0, 0.18) 3px,
+    transparent 3px,
+    transparent 5px
+  );
+  background-size: 100% 5px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Chrome Paper Bail Bar, Support Arms, Pinch Rollers & Etched Ruler Scale */
+.tw-paper-bail {
+  position: relative;
+  z-index: 2;
+  width: min(726px, calc(100% - 14px));
+  height: 15px;
+  margin: 0 auto;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  background: linear-gradient(
+    180deg,
+    #f6f4ef 0%,
+    #cfc9be 24%,
+    #979289 58%,
+    #5b5750 88%,
+    #817d75 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.78);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tw-bail-arm {
+  position: absolute;
+  top: 2px;
+  width: 8px;
+  height: 11px;
+  background: linear-gradient(90deg, #68645d 0%, #ebe7df 50%, #5c5851 100%);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+}
+
+.tw-bail-arm-left {
+  left: -6px;
+}
+
+.tw-bail-arm-right {
+  right: -6px;
+}
+
+/* Ribbed Rubber Paper-Bail Pinch Rollers (roll counter to platen cylinder via GPU translate3d!) */
+.tw-bail-roller {
+  position: relative;
+  width: 26px;
+  height: 13px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.75),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  contain: strict;
+}
+
+.tw-bail-roller-knurl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  bottom: -8px;
+  background-image: repeating-linear-gradient(180deg, #3c3a37 0px, #3c3a37 1.5px, #121110 1.5px, #121110 4px);
+  background-size: 100% 4px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.tw-bail-roller-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, transparent 45%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+.tw-ruler-ticks {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 100%;
+  margin: 0 14px;
+  padding-bottom: 1px;
+}
+
+.tw-tick {
+  width: 1px;
+  height: 3px;
+  background: rgba(20, 18, 15, 0.5);
+  position: relative;
+}
+
+.tw-tick-mid {
+  height: 5px;
+  background: rgba(20, 18, 15, 0.72);
+}
+
+.tw-tick-major {
+  height: 7px;
+  background: rgba(15, 13, 11, 0.94);
+}
+
+.tw-tick-major::after {
+  content: attr(data-num);
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "SF Mono", ui-monospace, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  color: #171512;
+  text-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Tracking Precision Steel Type-Guide & Woven Two-Tone Ink Ribbon Vibrator */
+.tw-vibrator-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tw-vibrator {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 34px;
+  height: 22px;
+  margin-left: -17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tw-vibrator-fork {
+  width: 26px;
+  height: 12px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 2px solid #969188;
+  border-radius: 0 0 3px 3px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
+  transition: transform 50ms ease-out;
+}
+
+.tw-vibrator-prong {
+  width: 3px;
+  height: 11px;
+  border-radius: 1px 1px 0 0;
+  background: linear-gradient(90deg, #8b867e 0%, #f5f3ee 48%, #6d6962 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.tw-prong-left {
+  transform: rotate(-8deg);
+}
+
+.tw-prong-right {
+  transform: rotate(8deg);
+}
+
+.tw-vibrator-needle {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 6.5px solid #d9362e;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+
+.tw-vibrator-ribbon {
+  width: 30px;
+  height: 7.5px;
+  margin-top: -8.5px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  transition: transform 48ms ease-out;
+}
+
+.tw-ribbon-top {
+  height: 4.5px;
+  background-color: #161514;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 1px,
+    transparent 2.5px
+  );
+  transition: background-color 140ms ease;
+}
+
+.tw-ribbon-bottom {
+  height: 3px;
+  background-color: #a32520;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 2.5px
+  );
+  transition: background-color 140ms ease;
+}
+
+/* Visually reflect the active ribbon color band loaded into the vibrator */
+body.typewriter-mode[data-tw-ribbon="red"] .tw-ribbon-top {
+  background-color: #bd2c27;
+}
+body.typewriter-mode[data-tw-ribbon="red"] .tw-ribbon-bottom {
+  background-color: #1a1816;
+}
+body.typewriter-mode[data-tw-ribbon="sepia"] .tw-ribbon-top {
+  background-color: #6b4c2f;
+}
+body.typewriter-mode[data-tw-ribbon="sepia"] .tw-ribbon-bottom {
+  background-color: #3d2a18;
+}
+
+.tw-vibrator.is-striking .tw-vibrator-fork,
+.tw-vibrator.is-striking .tw-vibrator-ribbon {
+  transform: translateY(-7px);
+}
+
+/* 2. Sculpted Vintage Crinkle-Enamel Cast-Metal Typewriter Body Shell */
+.tw-body-shell {
+  position: relative;
+  width: min(868px, calc(100% - 8px));
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  border-radius: 20px 20px 0 0;
+  /* Classic 1950s Hermes / Smith-Corona hammered matte sage-charcoal enamel */
+  background-color: #272b26;
+  background-image:
+    radial-gradient(rgba(255, 252, 240, 0.045) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(0, 0, 0, 0.14) 0.7px, transparent 0.7px),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 236, 0.17) 0%, transparent 56%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 255, 255, 0.03) 6%, transparent 18%, transparent 82%, rgba(255, 255, 255, 0.03) 94%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(180deg, #4b5049 0%, #373c36 16%, #292d28 52%, #1d201c 84%, #141613 100%);
+  background-size: 4px 4px, 4px 4px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 2px 2px, 0 0, 0 0, 0 0;
+  border: 1px solid rgba(255, 250, 238, 0.22);
+  border-bottom: none;
+  box-shadow:
+    0 -8px 28px rgba(0, 0, 0, 0.68),
+    inset 0 2px 1px rgba(255, 252, 244, 0.22),
+    inset 0 6px 14px rgba(255, 252, 244, 0.05),
+    inset 0 0 32px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+  /* Isolate body & keyboard into their own stable GPU layer so paper/knob scrolling never repaints keys */
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+/* Machined slotted chassis screws on upper hood corners */
+.tw-screw {
+  position: absolute;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ece9e1 0%, #8f8b83 60%, #44423e 100%);
+  border: 0.8px solid rgba(0, 0, 0, 0.72);
+  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tw-screw::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 1px;
+  background: rgba(15, 14, 12, 0.75);
+  transform: translateY(-50%) rotate(-32deg);
+}
+
+.tw-screw-tl {
+  left: 11px;
+}
+
+.tw-screw-tr {
+  right: 11px;
+}
+
+.tw-screw-tr::after {
+  transform: translateY(-50%) rotate(28deg);
+}
+
+/* Recessed ribbon-lid contour seam line across upper deck */
+.tw-hood-seam {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 72px;
+  height: 2px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(255, 255, 255, 0.1) 100%);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.tw-upper-deck {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 252px 1fr;
+  align-items: center;
+  height: 70px;
+  padding: 5px 22px 0;
+  gap: 10px;
+}
+
+.tw-shoulder {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.tw-shoulder-left {
+  justify-content: flex-start;
+}
+
+.tw-shoulder-right {
+  justify-content: flex-end;
+}
+
+/* Recessed Vintage Perforated Metal Ribbon Spool Windows */
+.tw-spool-window {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #070706 0%, #141312 68%, #282623 100%);
+  border: 2px solid #636860;
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.2),
+    0 3px 8px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Subtle glass-bevel glare over spool well */
+.tw-spool-window::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, transparent 42%, transparent 100%);
+}
+
+.tw-spool {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 80ms linear;
+}
+
+/* Wound cloth ink ribbon coil visible beneath the perforated metal flange */
+.tw-spool-ribbon-coil {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    #1c1a18 0px,
+    #1c1a18 1.5px,
+    #0e0d0c 1.5px,
+    #0e0d0c 3px
+  );
+  border: 1.5px solid #2e2b27;
+}
+
+/* Classic stamped metal flange with 3 circular lightening cutouts */
+.tw-spool-flange {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #d4cec4 0%, #8f8a81 48%, #4d4a45 86%, #2c2a27 100%);
+  border: 1.5px solid #3c3a36;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.tw-spool-cutout {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #141311 0%, #090808 75%, #2b2722 100%);
+  border: 0.8px solid rgba(0, 0, 0, 0.72);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.9), 0 0.5px 0 rgba(255, 255, 255, 0.3);
+  left: 50%;
+  top: 50%;
+  margin: -5px 0 0 -5px;
+}
+
+.tw-cut-1 { transform: rotate(0deg) translateY(-11px); }
+.tw-cut-2 { transform: rotate(120deg) translateY(-11px); }
+.tw-cut-3 { transform: rotate(240deg) translateY(-11px); }
+
+.tw-spool-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #f8ebd0 0%, #b49a68 55%, #5c4d30 100%);
+  border: 1px solid #2a2214;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.tw-spool-hub::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3.5px;
+  height: 3.5px;
+  margin: -1.75px 0 0 -1.75px;
+  border-radius: 50%;
+  background: #23201b;
+}
+
+/* Riveted Brushed-Metal Vintage Brand Nameplate */
+.tw-brand-plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 16px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2d2a26 0%, #1c1a18 52%, #131210 100%);
+  border: 1px solid rgba(224, 198, 144, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: border-color 120ms ease, filter 120ms ease;
+}
+
+.tw-brand-plate:hover {
+  border-color: rgba(244, 218, 162, 0.82);
+  filter: brightness(1.07);
+}
+
+.tw-plate-rivet {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8eccb 0%, #9b8554 70%, #4b3f25 100%);
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.85);
+}
+
+.tw-rivet-l { left: 5px; }
+.tw-rivet-r { right: 5px; }
+
+/* Miniature Typewriter Model Swatches */
+.tw-model-picker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(10, 10, 9, 0.82) 0%, rgba(22, 21, 19, 0.72) 100%);
+  border: 1px solid rgba(255, 250, 238, 0.16);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.tw-model-dot {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.tw-model-dot[data-tw-model="classic"] {
+  background: radial-gradient(circle at 35% 30%, #636960 0%, #343832 65%, #1c1f1b 100%);
+}
+
+.tw-model-dot[data-tw-model="valentine"] {
+  background: radial-gradient(circle at 35% 30%, #ff584d 0%, #d4221a 65%, #8a100c 100%);
+}
+
+.tw-model-dot[data-tw-model="brass"] {
+  background: linear-gradient(135deg, #1b1815 0%, #1b1815 48%, #d4ad5c 52%, #8c6824 100%);
+}
+
+.tw-model-dot:hover {
+  transform: scale(1.16);
+}
+
+.tw-model-dot.is-active {
+  border-color: #f3dda8;
+  box-shadow: 0 0 0 2px rgba(243, 221, 168, 0.48);
+}
+
+.tw-brand-name {
+  font-family: "Georgia", "Charter", serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #edd8aa;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+}
+
+.tw-brand-sub {
+  font-family: "SF Mono", ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.11em;
+  color: #b4aa98;
+}
+
+/* Semicircular Steel Typebar Basket */
+.tw-basket-housing {
+  width: 252px;
+  height: 66px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+}
+
+.tw-typebar-svg {
+  width: 252px;
+  height: 66px;
+  overflow: visible;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+}
+
+.tw-striker {
+  display: none;
+}
+
+.tw-bar {
+  transform-origin: 130px 68px;
+  transition: transform 62ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tw-bar.is-striking line:nth-child(2) {
+  stroke: url(#twSteelGrad);
+  stroke-width: 2.8;
+}
+
+.tw-bar.is-striking rect {
+  fill: #faf7f0;
+  stroke: #2c2a26;
+}
+
+/* Right Shoulder Mechanical Controls */
+.tw-controls-cluster {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tw-ribbon-lever {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(10, 10, 9, 0.82) 0%, rgba(22, 21, 19, 0.72) 100%);
+  border: 1px solid rgba(255, 250, 238, 0.16);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.tw-ribbon-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.7);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.tw-ribbon-dot[data-tw-ribbon="black"] { background: radial-gradient(circle at 35% 30%, #44403c 0%, #1c1a18 65%, #0c0b0a 100%); }
+.tw-ribbon-dot[data-tw-ribbon="red"] { background: radial-gradient(circle at 35% 30%, #e54942 0%, #b52b27 65%, #6e1411 100%); }
+.tw-ribbon-dot[data-tw-ribbon="sepia"] { background: radial-gradient(circle at 35% 30%, #9b734b 0%, #6b4c2f 65%, #3d2a18 100%); }
+
+.tw-ribbon-dot:hover {
+  transform: scale(1.14);
+}
+
+.tw-ribbon-dot.is-active {
+  border-color: #f3dda8;
+  box-shadow: 0 0 0 2px rgba(243, 221, 168, 0.45);
+}
+
+.tw-mech-switch {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 250, 238, 0.22);
+  background: linear-gradient(180deg, #434741 0%, #2b2e2a 55%, #1d1f1c 100%);
+  color: #b4afa4;
+  font-family: "SF Mono", ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow:
+    0 2px 0 #10110f,
+    0 3px 5px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 100ms ease;
+}
+
+.tw-mech-switch:hover {
+  color: #f3ead8;
+  border-color: rgba(240, 219, 168, 0.48);
+}
+
+.tw-mech-switch:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #10110f, 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.tw-mech-switch.is-on {
+  color: #f5e6c5;
+  border-color: rgba(235, 192, 108, 0.52);
+}
+
+.tw-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #6b6760 0%, #3a3834 100%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+
+.tw-mech-switch.is-on .tw-led {
+  background: radial-gradient(circle at 35% 30%, #fff0b8 0%, #f5b942 55%, #c77b10 100%);
+  box-shadow: 0 0 7px rgba(245, 185, 66, 0.92);
+}
+
+/* Brushed Chrome Accent Molding Strip */
+.tw-chrome-trim {
+  height: 5px;
+  margin: 0 16px;
+  border-radius: 2.5px;
+  background: linear-gradient(180deg, #ffffff 0%, #d4d0c8 28%, #8f8b82 62%, #47443e 88%, #77736b 100%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* 3. Recessed Mechanical Key-Well & Staggered Round-Key Keyboard Deck */
+.tw-keyboard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 22px 10px;
+  padding: 8px 14px 7px;
+  border-radius: 11px;
+  /* Deep mechanical key-well with subtle horizontal steel key-lever rails in shadow */
+  background-color: #131412;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.024) 0px,
+      rgba(255, 255, 255, 0.024) 1px,
+      transparent 1px,
+      transparent 16px
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.75) 0%, transparent 65%),
+    linear-gradient(180deg, #0e0f0d 0%, #171916 55%, #1d201c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 8px 18px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+body.typewriter-mode.tw-compact .tw-keyboard,
+body.typewriter-mode.tw-compact .tw-chrome-trim,
+body.typewriter-mode.tw-compact .tw-hood-seam {
+  display: none;
+}
+
+.tw-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.tw-key-row-1 { margin-left: 10px; }
+.tw-key-row-2 { margin-left: 18px; }
+.tw-key-row-3 { margin-left: 6px; }
+.tw-key-row-space { margin-top: 2px; }
+
+/* Authentic Round Chrome-Rimmed Glass-Topped Concave Typewriter Keycap */
+.tw-key {
+  appearance: none;
+  position: relative;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 46% 52%, #eee7d6 0%, #f8f3e6 42%, #dfd5be 76%, #bfb39a 100%);
+  border: 2.5px solid #d7d3cb;
+  box-shadow:
+    0 0 0 1px #5e5a53,
+    0 2px 0 #706b62,
+    0 4px 0 #393631,
+    0 6px 9px rgba(0, 0, 0, 0.82),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2.5px 4px rgba(85, 72, 52, 0.35);
+  color: #1c1916;
+  font-family: "American Typewriter", "Courier New", ui-monospace, monospace;
+  line-height: 1;
+  transition: transform 42ms ease-out, box-shadow 42ms ease-out;
+}
+
+/* Subtle curved glass dome reflection on vintage round keys */
+.tw-key::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 2px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.tw-key-sub {
+  font-size: 7px;
+  font-weight: 600;
+  color: #675f54;
+  margin-bottom: 1px;
+}
+
+.tw-key-main {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Special Metal / Vintage Modifier Keys */
+.tw-key-tab,
+.tw-key-caps,
+.tw-key-shift,
+.tw-key-back,
+.tw-key-return {
+  width: 46px;
+  height: 29px;
+  border-radius: 15px;
+  background: radial-gradient(circle at 42% 30%, #524f49 0%, #2c2a27 68%, #181715 100%);
+  border-color: #b4afa5;
+  box-shadow:
+    0 0 0 1px #3d3a35,
+    0 2px 0 #4d4943,
+    0 4px 0 #22201d,
+    0 6px 9px rgba(0, 0, 0, 0.82),
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.55);
+  color: #f0e8d8;
+}
+
+.tw-key-tab::before,
+.tw-key-caps::before,
+.tw-key-shift::before,
+.tw-key-back::before,
+.tw-key-return::before {
+  left: 7px;
+  right: 7px;
+  height: 7px;
+  opacity: 0.35;
+}
+
+.tw-key-tab .tw-key-main,
+.tw-key-caps .tw-key-main,
+.tw-key-shift .tw-key-main,
+.tw-key-return .tw-key-main {
+  font-family: "SF Mono", ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+.tw-key-return {
+  width: 56px;
+  background: radial-gradient(circle at 42% 28%, #b33730 0%, #7d221d 68%, #4d1310 100%);
+  border-color: #dccba9;
+  color: #fcf4e4;
+}
+
+/* Sculpted Vintage Spacebar with beveled thumb contour */
+.tw-key-space {
+  width: 248px;
+  height: 22px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #4b4741 0%, #2c2926 38%, #1d1b19 72%, #131210 100%);
+  border: 2px solid #9e998e;
+  box-shadow:
+    0 0 0 1px #272522,
+    0 2px 0 #3f3c37,
+    0 4px 0 #141311,
+    0 6px 10px rgba(0, 0, 0, 0.85),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.tw-key-space::before {
+  left: 24px;
+  right: 24px;
+  top: 2px;
+  height: 5px;
+  border-radius: 4px;
+  opacity: 0.22;
+}
+
+/* Tactile Key Depression State */
+.tw-key.is-pressed,
+.tw-key.is-latched,
+.tw-key:active {
+  transform: translateY(3.5px);
+  box-shadow:
+    0 0 0 1px #44403a,
+    0 0 0 #393631,
+    0 1px 3px rgba(0, 0, 0, 0.88),
+    inset 0 2px 5px rgba(0, 0, 0, 0.42);
+}
+
+.tw-key.is-latched {
+  border-color: #f3dda8;
+  color: #f7e4b6;
+}
+
+.tw-key-space.is-pressed,
+.tw-key-space:active {
+  transform: translateY(3.5px);
+  box-shadow:
+    0 0 0 1px #201e1c,
+    0 0 0 #141311,
+    0 1px 3px rgba(0, 0, 0, 0.9),
+    inset 0 2px 5px rgba(0, 0, 0, 0.58);
+}
+
+/* Responsive compact scaling on shorter windows */
+@media (max-height: 620px) {
+  body.typewriter-mode:not(.tw-compact) {
+    --tw-base-machine-height: 266px;
+  }
+  .tw-key {
+    width: 27px;
+    height: 27px;
+  }
+  .tw-key-tab,
+  .tw-key-caps,
+  .tw-key-shift,
+  .tw-key-back {
+    width: 40px;
+    height: 26px;
+  }
+  .tw-key-return {
+    width: 48px;
+    height: 26px;
+  }
+  .tw-keyboard {
+    gap: 4px;
+    padding: 6px 10px 5px;
+  }
+}
+
+/* ============================================================================
+   Typewriter Model 2: Valentine Red (1969 Italian Pop-Art Portable)
+   Glossy vermilion ABS housing, sculpted matte-black concave squircle keys,
+   signature pop-orange ribbon spool caps, modernist slate studio desk & crisp paper.
+   ============================================================================ */
+
+body.typewriter-mode[data-tw-model="valentine"] {
+  --tw-desk-bg: radial-gradient(ellipse at 50% 24%, #2f343e 0%, #1d2027 66%, #111318 100%);
+  --tw-paper-bg: #fcfbf7;
+  --tw-paper-edge: #dfddd6;
+  --tw-ink: #181a1f;
+  --tw-ink-muted: #5d6370;
+  --tw-margin-rule: rgba(46, 108, 206, 0.24);
+}
+
+body.typewriter-mode[data-tw-model="valentine"].tw-has-note.tw-note-right {
+  --tw-desk-bg: radial-gradient(ellipse at calc(50% - 143px) 24%, #2f343e 0%, #1d2027 66%, #111318 100%);
+}
+
+body.typewriter-mode[data-tw-model="valentine"].tw-has-note.tw-note-left {
+  --tw-desk-bg: radial-gradient(ellipse at calc(50% + 143px) 24%, #2f343e 0%, #1d2027 66%, #111318 100%);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-machine {
+  background: linear-gradient(180deg, rgba(17, 19, 24, 0) 0%, rgba(17, 19, 24, 0.94) 24px, #111318 100%);
+  --tw-lever-hi: #7a808c;
+  --tw-lever-mid: #3a3d45;
+  --tw-lever-lo: #17191d;
+  --tw-paddle-hi: #ff6959;
+  --tw-paddle-mid: #dd271d;
+  --tw-paddle-lo: #8c120d;
+  --tw-basket-rim-hi: #4f535e;
+  --tw-basket-rim-mid: #27292f;
+  --tw-felt-hi: #ff6a22;
+  --tw-felt-lo: #9c3408;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-carriage-cheek {
+  background: linear-gradient(180deg, #4f545e 0%, #2a2d33 35%, #16181c 100%);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-knob-collar {
+  background-image: repeating-linear-gradient(
+    180deg,
+    #ff8847 0px,
+    #e64c12 1.8px,
+    #872304 3.5px,
+    #d4440e 5px,
+    #ff8847 6px
+  );
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-body-shell {
+  border-radius: 14px 14px 0 0;
+  /* Glossy injection-molded Italian ABS vermilion lacquer */
+  background-color: #bd1d17;
+  background-image:
+    radial-gradient(ellipse at 50% -4%, rgba(255, 232, 224, 0.32) 0%, transparent 52%),
+    linear-gradient(90deg, rgba(60, 4, 2, 0.34) 0%, rgba(255, 220, 210, 0.08) 5%, transparent 16%, transparent 84%, rgba(255, 220, 210, 0.08) 95%, rgba(60, 4, 2, 0.34) 100%),
+    linear-gradient(180deg, #eb3c31 0%, #cc221b 24%, #a81712 68%, #7d0f0b 100%);
+  background-size: 100% 100%;
+  border: 1px solid rgba(255, 198, 186, 0.38);
+  border-bottom: none;
+  box-shadow:
+    0 -8px 28px rgba(0, 0, 0, 0.65),
+    inset 0 2px 1px rgba(255, 238, 230, 0.42),
+    inset 0 0 24px rgba(72, 6, 4, 0.38);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-screw {
+  background: radial-gradient(circle at 35% 30%, #4f545e 0%, #24262b 65%, #111215 100%);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-spool-window {
+  background: radial-gradient(circle, #0b0c0f 0%, #17191e 75%, #262930 100%);
+  border: 2px solid #282a30;
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 210, 198, 0.32);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-spool-flange {
+  background: radial-gradient(circle at 34% 28%, #ff9352 0%, #ff6318 48%, #c93d06 88%, #852202 100%);
+  border-color: #7d2204;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-spool-hub {
+  background: radial-gradient(circle at 35% 32%, #ffc08e 0%, #ff6d1f 60%, #a83405 100%);
+  border-color: #691f02;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-brand-plate {
+  background: linear-gradient(180deg, #1f2228 0%, #111317 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 3px;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-plate-rivet {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #8f96a3 70%, #3a3e47 100%);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-brand-name {
+  font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #ffffff;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-brand-sub {
+  color: #ff9270;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-model-picker,
+body.typewriter-mode[data-tw-model="valentine"] .tw-ribbon-lever {
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.86) 0%, rgba(24, 26, 31, 0.78) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-mech-switch {
+  background: linear-gradient(180deg, #2d3138 0%, #17191e 100%);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #b7bcc6;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-mech-switch.is-on {
+  color: #ffffff;
+  border-color: rgba(255, 138, 76, 0.72);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-mech-switch.is-on .tw-led {
+  background: radial-gradient(circle at 35% 30%, #ffd5b0 0%, #ff6e26 55%, #b83a05 100%);
+  box-shadow: 0 0 8px rgba(255, 110, 38, 0.95);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-chrome-trim {
+  height: 4px;
+  background: linear-gradient(180deg, #3c4048 0%, #14161a 60%, #4d515c 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-keyboard {
+  background-color: #101115;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 16px),
+    linear-gradient(180deg, #0d0e12 0%, #181a20 100%);
+  border: 1px solid rgba(255, 196, 184, 0.18);
+  border-radius: 8px;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key {
+  border-radius: 7px;
+  background: radial-gradient(circle at 50% 58%, #181a1f 0%, #262930 58%, #343841 100%);
+  border: 1.5px solid #4e535e;
+  box-shadow:
+    0 0 0 1px #0c0d10,
+    0 2px 0 #1e2026,
+    0 4px 0 #090a0d,
+    0 6px 9px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  color: #f8f9fb;
+  font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key::before {
+  left: 3px;
+  right: 3px;
+  top: 1px;
+  height: 6px;
+  border-radius: 4px;
+  opacity: 0.18;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-sub {
+  color: #9ba1ad;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-tab,
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-caps,
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-shift,
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-back {
+  border-radius: 7px;
+  background: linear-gradient(180deg, #3e424b 0%, #24272d 68%, #16181c 100%);
+  border-color: #606673;
+  color: #e6e9ef;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-return {
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ff6a3d 0%, #df3816 68%, #9c1f09 100%);
+  border-color: #ffa585;
+  color: #ffffff;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key-space {
+  border-radius: 7px;
+  background: linear-gradient(180deg, #30343c 0%, #1a1c21 55%, #0e1013 100%);
+  border: 1.5px solid #505662;
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key.is-pressed,
+body.typewriter-mode[data-tw-model="valentine"] .tw-key.is-latched,
+body.typewriter-mode[data-tw-model="valentine"] .tw-key:active {
+  box-shadow:
+    0 0 0 1px #08090b,
+    0 0 0 #090a0d,
+    0 1px 3px rgba(0, 0, 0, 0.85),
+    inset 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+body.typewriter-mode[data-tw-model="valentine"] .tw-key.is-latched {
+  border-color: #ff7e47;
+  color: #ff9c6e;
+}
+
+/* ============================================================================
+   Typewriter Model 3: Royal Brass (1920s Noir Cast-Iron & Antique Brass)
+   Piano-black japanned cast iron, gold pinstripes, burnished brass bezels & lever,
+   jet-black glass keys with gilded legends, aged parchment on a mahogany desk.
+   ============================================================================ */
+
+body.typewriter-mode[data-tw-model="brass"] {
+  --tw-desk-bg: radial-gradient(ellipse at 50% 24%, #402819 0%, #22140c 66%, #120a06 100%);
+  --tw-paper-bg: #f4e8cd;
+  --tw-paper-edge: #d7c39a;
+  --tw-ink: #251b13;
+  --tw-ink-muted: #6e5946;
+  --tw-margin-rule: rgba(148, 36, 32, 0.28);
+}
+
+body.typewriter-mode[data-tw-model="brass"].tw-has-note.tw-note-right {
+  --tw-desk-bg: radial-gradient(ellipse at calc(50% - 143px) 24%, #402819 0%, #22140c 66%, #120a06 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"].tw-has-note.tw-note-left {
+  --tw-desk-bg: radial-gradient(ellipse at calc(50% + 143px) 24%, #402819 0%, #22140c 66%, #120a06 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-machine {
+  background: linear-gradient(180deg, rgba(18, 10, 6, 0) 0%, rgba(16, 10, 6, 0.96) 24px, #100906 100%);
+  --tw-lever-hi: #fff0c0;
+  --tw-lever-mid: #cfa44e;
+  --tw-lever-lo: #6c4f1a;
+  --tw-paddle-hi: #fff2c6;
+  --tw-paddle-mid: #d4a64c;
+  --tw-paddle-lo: #75561c;
+  --tw-basket-rim-hi: #f2d58b;
+  --tw-basket-rim-mid: #9e782e;
+  --tw-felt-hi: #7a1c19;
+  --tw-felt-lo: #3a0c0a;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-margin-stop {
+  background: linear-gradient(180deg, #fae5ab 0%, #b88e3d 55%, #634918 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-carriage-cheek {
+  background: linear-gradient(180deg, #f3da9b 0%, #b08738 28%, #5e4416 68%, #2e210a 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-platen-shaft {
+  background: linear-gradient(180deg, #fff0c2 0%, #c69b46 32%, #7d5d22 72%, #3d2c0e 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-paper-bail {
+  background: linear-gradient(180deg, #fae6af 0%, #cca14b 32%, #8c6926 68%, #5c4314 100%);
+  border-color: rgba(255, 238, 186, 0.65);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-bail-arm {
+  background: linear-gradient(90deg, #6e511a 0%, #f8e4ac 50%, #5c4314 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-platen-knob {
+  border-color: rgba(226, 186, 102, 0.48);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-knob-cap {
+  background: linear-gradient(180deg, #fae4a8 0%, #b68c3a 35%, #5c4315 72%, #291d08 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-knob-collar {
+  background-image: repeating-linear-gradient(
+    180deg,
+    #fff0c2 0px,
+    #d4aa54 1.6px,
+    #6e511a 3.2px,
+    #b38938 4.8px,
+    #fff0c2 6px
+  );
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-vibrator-prong {
+  background: linear-gradient(90deg, #8c6825 0%, #fff0c2 48%, #6e5019 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-body-shell {
+  border-radius: 22px 22px 0 0;
+  /* Piano-black japanned cast iron with subtle gold pinstripe framing */
+  background-color: #0e0d0c;
+  background-image:
+    radial-gradient(ellipse at 50% -2%, rgba(250, 220, 148, 0.18) 0%, transparent 56%),
+    linear-gradient(90deg, rgba(244, 208, 126, 0.08) 0%, transparent 4%, transparent 96%, rgba(244, 208, 126, 0.08) 100%),
+    linear-gradient(180deg, #2d2823 0%, #161412 22%, #0c0b0a 68%, #060605 100%);
+  background-size: 100% 100%;
+  border: 1.5px solid rgba(218, 176, 92, 0.62);
+  border-bottom: none;
+  box-shadow:
+    0 -8px 30px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 3px rgba(10, 9, 8, 0.9),
+    inset 0 0 0 4px rgba(216, 174, 88, 0.24),
+    inset 0 2px 1px rgba(250, 224, 158, 0.34),
+    inset 0 0 32px rgba(0, 0, 0, 0.62);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-screw {
+  background: radial-gradient(circle at 32% 30%, #fff0c2 0%, #b88f3d 60%, #5c4314 100%);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-spool-window {
+  background: radial-gradient(circle, #070605 0%, #15120f 72%, #241f18 100%);
+  border: 2px solid #c69d4d;
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.94),
+    0 0 0 1px rgba(248, 222, 156, 0.32);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-spool-flange {
+  background: radial-gradient(circle at 34% 28%, #fae4a8 0%, #bf9440 48%, #6d5019 88%, #3c2b0c 100%);
+  border-color: #4f3a12;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-spool-hub {
+  background: radial-gradient(circle at 35% 32%, #fff4cc 0%, #c69a42 58%, #614716 100%);
+  border-color: #4a350f;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-brand-plate {
+  background: linear-gradient(180deg, #1d1914 0%, #0b0907 100%);
+  border: 1.5px solid #d1a752;
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 220, 150, 0.26),
+    0 2px 7px rgba(0, 0, 0, 0.7);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-brand-name {
+  font-family: "Georgia", "Baskerville", "Times New Roman", serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f6da92;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-brand-sub {
+  color: #bfa36c;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-model-picker,
+body.typewriter-mode[data-tw-model="brass"] .tw-ribbon-lever {
+  background: linear-gradient(180deg, rgba(8, 7, 6, 0.88) 0%, rgba(18, 16, 13, 0.78) 100%);
+  border-color: rgba(218, 176, 92, 0.38);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-mech-switch {
+  background: linear-gradient(180deg, #2b251e 0%, #14110e 100%);
+  border-color: rgba(218, 176, 92, 0.42);
+  color: #c4ae82;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-mech-switch.is-on {
+  color: #fae4a6;
+  border-color: rgba(240, 198, 108, 0.78);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-chrome-trim {
+  height: 5px;
+  background: linear-gradient(180deg, #fff0c0 0%, #d4a84e 32%, #8e6924 68%, #523b11 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-keyboard {
+  background-color: #090807;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(240, 204, 128, 0.025) 0px, rgba(240, 204, 128, 0.025) 1px, transparent 1px, transparent 16px),
+    linear-gradient(180deg, #090807 0%, #14110e 100%);
+  border: 1px solid rgba(214, 172, 90, 0.28);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key {
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 52%, #181614 0%, #27231f 45%, #11100e 82%, #070606 100%);
+  border: 2.5px solid #d4ab55;
+  box-shadow:
+    0 0 0 1px #523d16,
+    0 2px 0 #705520,
+    0 4px 0 #3a2b0e,
+    0 6px 10px rgba(0, 0, 0, 0.88),
+    inset 0 1.5px 2px rgba(255, 240, 194, 0.3),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.75);
+  color: #f8e5b4;
+  font-family: "Georgia", "American Typewriter", serif;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key::before {
+  opacity: 0.22;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key-sub {
+  color: #c2a568;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key-tab,
+body.typewriter-mode[data-tw-model="brass"] .tw-key-caps,
+body.typewriter-mode[data-tw-model="brass"] .tw-key-shift,
+body.typewriter-mode[data-tw-model="brass"] .tw-key-back {
+  border-radius: 15px;
+  background: radial-gradient(circle at 40% 28%, #423626 0%, #211a12 68%, #110d09 100%);
+  border-color: #c69c47;
+  color: #f3dc9f;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key-return {
+  border-radius: 15px;
+  background: radial-gradient(circle at 40% 28%, #9c2823 0%, #631613 70%, #3a0b09 100%);
+  border-color: #e0b862;
+  color: #fcebc2;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key-space {
+  border-radius: 11px;
+  background: linear-gradient(180deg, #322c25 0%, #151310 55%, #080707 100%);
+  border: 2px solid #c49b48;
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key.is-pressed,
+body.typewriter-mode[data-tw-model="brass"] .tw-key.is-latched,
+body.typewriter-mode[data-tw-model="brass"] .tw-key:active {
+  box-shadow:
+    0 0 0 1px #473512,
+    0 0 0 #3a2b0e,
+    0 1px 3px rgba(0, 0, 0, 0.9),
+    inset 0 2px 5px rgba(0, 0, 0, 0.68);
+}
+
+body.typewriter-mode[data-tw-model="brass"] .tw-key.is-latched {
+  border-color: #fce2a0;
+  color: #fff1c7;
+}
+
+/* ============================================================================
+   Print / PDF Export Styling
+   ============================================================================ */
+
+@media print {
+  #typewriter-stage {
+    display: none !important;
+  }
+
+  html, body:not(.tw-export), #app-shell, .editor-surface,
+  body.typewriter-mode:not(.tw-export),
+  body.typewriter-mode #app-shell,
+  body.typewriter-mode .editor-surface {
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body.typewriter-mode.tw-export {
+    overflow: visible !important;
+    height: auto !important;
+    background: transparent !important;
+    color: var(--tw-ink) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #wysiwyg-editor,
+  body.typewriter-mode #wysiwyg-editor {
+    width: auto !important;
+    max-width: none !important;
+    zoom: 1 !important;
+    transform: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  body.focus-mode .typeitdown-prose > * {
+    opacity: 1 !important;
+  }
+
+  .floating-toolbar,
+  .code-block-header,
+  .math-block-editor,
+  .math-inline-popover {
+    display: none !important;
+  }
+
+  .code-block-wrapper.is-mermaid pre {
+    display: none !important;
+  }
+
+  .code-block-wrapper,
+  .math-block-wrapper,
+  table,
+  blockquote {
+    break-inside: avoid;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

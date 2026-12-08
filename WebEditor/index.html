@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="github">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typeitdown Editor</title>
+</head>
+<body>
+  <div id="app-shell">
+    <main id="wysiwyg-container" class="editor-surface">
+      <div id="table-toolbar" class="floating-toolbar hidden" role="toolbar" aria-label="Table controls">
+        <button data-table-action="addRowBefore" title="Add Row Above">+ Row ↑</button>
+        <button data-table-action="addRowAfter" title="Add Row Below">+ Row ↓</button>
+        <button data-table-action="deleteRow" title="Delete Row">− Row</button>
+        <span class="toolbar-sep"></span>
+        <button data-table-action="addColumnBefore" title="Add Column Left">+ Col ←</button>
+        <button data-table-action="addColumnAfter" title="Add Column Right">+ Col →</button>
+        <button data-table-action="deleteColumn" title="Delete Column">− Col</button>
+        <span class="toolbar-sep"></span>
+        <button data-table-action="alignLeft" title="Align Left">◧</button>
+        <button data-table-action="alignCenter" title="Align Center">◫</button>
+        <button data-table-action="alignRight" title="Align Right">◨</button>
+        <span class="toolbar-sep"></span>
+        <button data-table-action="deleteTable" class="danger" title="Delete Table">✕</button>
+      </div>
+      <div id="wysiwyg-editor"></div>
+    </main>
+    <main id="source-container" class="editor-surface hidden">
+      <div id="source-editor"></div>
+    </main>
+
+    <!-- Realistic Mechanical Typewriter Machine (visible only in Typewriter Mode) -->
+    <div id="typewriter-stage" class="tw-machine hidden" aria-hidden="true">
+      <div class="tw-machine-inner">
+      <!-- 1. Carriage, Return Lever, Platen Roller, Paper Bail & Ribbon Vibrator -->
+      <div class="tw-carriage-assembly">
+        <!-- Rear Paper Support Lip & Margin Stops -->
+        <div class="tw-carriage-rail" aria-hidden="true">
+          <span class="tw-margin-stop tw-margin-stop-left"></span>
+          <span class="tw-margin-stop tw-margin-stop-right"></span>
+        </div>
+
+        <!-- Sculpted Curved Chrome/Brass Carriage Return Lever -->
+        <div id="tw-return-lever" class="tw-return-lever" title="Carriage Return (Enter)">
+          <svg class="tw-return-lever-svg" viewBox="0 0 88 46" aria-hidden="true">
+            <defs>
+              <linearGradient id="twLeverMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--tw-lever-hi, #ffffff)" />
+                <stop offset="45%" stop-color="var(--tw-lever-mid, #c8c4bc)" />
+                <stop offset="100%" stop-color="var(--tw-lever-lo, #646059)" />
+              </linearGradient>
+              <linearGradient id="twLeverPaddle" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="var(--tw-paddle-hi, #ffffff)" />
+                <stop offset="48%" stop-color="var(--tw-paddle-mid, #d4d0c8)" />
+                <stop offset="100%" stop-color="var(--tw-paddle-lo, #7c7870)" />
+              </linearGradient>
+            </defs>
+            <!-- Pivot boss -->
+            <ellipse cx="26" cy="40" rx="8.5" ry="4.5" fill="#23211e" stroke="var(--tw-lever-mid, #b6b1a8)" stroke-width="1.2" />
+            <!-- Swept chrome arm -->
+            <path d="M 26,39 C 24,28 21,20 15,15 L 49,9" fill="none" stroke="url(#twLeverMetal)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Specular top ridge -->
+            <path d="M 25,37 C 23,27 20,20 15,15 L 47,9" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-linecap="round" />
+            <!-- Curved ergonomic finger paddle -->
+            <path d="M 4,13 C 6,6 22,3 44,4 C 52,4.5 55,8 52,12 C 49,15.5 34,16 14,17 C 7,17.2 3,15.8 4,13 Z" fill="url(#twLeverPaddle)" stroke="rgba(0,0,0,0.45)" stroke-width="1" />
+            <path d="M 8,10.5 C 14,7.5 31,6.5 46,7.2" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Platen Cylinder + Animated Knurled Knobs + End Cheeks -->
+        <div class="tw-platen-row">
+          <div id="tw-knob-left" class="tw-platen-knob tw-knob-left" title="Drag or scroll to roll paper">
+            <span class="tw-knob-cap"></span>
+            <span class="tw-knob-knurl-clip"><span class="tw-knob-knurl"></span></span>
+            <span class="tw-knob-collar-clip"><span class="tw-knob-collar"></span></span>
+            <span class="tw-knob-sheen"></span>
+          </div>
+          <div class="tw-platen-shaft"></div>
+          <div class="tw-carriage-cheek tw-cheek-left" aria-hidden="true"></div>
+          <div id="tw-platen-roller" class="tw-platen-roller">
+            <div class="tw-platen-grain-clip" aria-hidden="true"><div class="tw-platen-rubber-grain"></div></div>
+            <!-- Chrome Paper Bail Rod + Pinch Rollers + Etched Scale -->
+            <div class="tw-paper-bail">
+              <span class="tw-bail-arm tw-bail-arm-left" aria-hidden="true"></span>
+              <span class="tw-bail-roller"><span class="tw-bail-roller-knurl"></span><span class="tw-bail-roller-sheen"></span></span>
+              <div id="tw-ruler-ticks" class="tw-ruler-ticks"></div>
+              <span class="tw-bail-roller"><span class="tw-bail-roller-knurl"></span><span class="tw-bail-roller-sheen"></span></span>
+              <span class="tw-bail-arm tw-bail-arm-right" aria-hidden="true"></span>
+            </div>
+            <!-- Tracking Type-Guide & Woven Ink Ribbon Vibrator -->
+            <div class="tw-vibrator-track">
+              <div id="tw-type-guide" class="tw-vibrator">
+                <div class="tw-vibrator-fork">
+                  <span class="tw-vibrator-prong tw-prong-left"></span>
+                  <span class="tw-vibrator-needle"></span>
+                  <span class="tw-vibrator-prong tw-prong-right"></span>
+                </div>
+                <div class="tw-vibrator-ribbon">
+                  <span class="tw-ribbon-top"></span>
+                  <span class="tw-ribbon-bottom"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tw-carriage-cheek tw-cheek-right" aria-hidden="true"></div>
+          <div class="tw-platen-shaft"></div>
+          <div id="tw-knob-right" class="tw-platen-knob tw-knob-right" title="Drag or scroll to roll paper">
+            <span class="tw-knob-collar-clip"><span class="tw-knob-collar"></span></span>
+            <span class="tw-knob-knurl-clip"><span class="tw-knob-knurl"></span></span>
+            <span class="tw-knob-cap"></span>
+            <span class="tw-knob-sheen"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Sculpted Vintage Enamel Hood, Ribbon Spools & Typebar Basket -->
+      <div class="tw-body-shell">
+        <span class="tw-screw tw-screw-tl" aria-hidden="true"></span>
+        <span class="tw-screw tw-screw-tr" aria-hidden="true"></span>
+        <div class="tw-hood-seam" aria-hidden="true"></div>
+
+        <div class="tw-upper-deck">
+          <!-- Left Ribbon Spool Housing & Riveted Nameplate -->
+          <div class="tw-shoulder tw-shoulder-left">
+            <div class="tw-spool-window">
+              <div id="tw-spool-left" class="tw-spool">
+                <span class="tw-spool-ribbon-coil"></span>
+                <span class="tw-spool-flange">
+                  <span class="tw-spool-cutout tw-cut-1"></span>
+                  <span class="tw-spool-cutout tw-cut-2"></span>
+                  <span class="tw-spool-cutout tw-cut-3"></span>
+                </span>
+                <span class="tw-spool-hub"></span>
+              </div>
+            </div>
+            <div id="tw-brand-plate" class="tw-brand-plate" title="Click to switch typewriter model">
+              <span class="tw-plate-rivet tw-rivet-l" aria-hidden="true"></span>
+              <span class="tw-plate-rivet tw-rivet-r" aria-hidden="true"></span>
+              <span id="tw-brand-name" class="tw-brand-name">TYPEITDOWN</span>
+              <span id="tw-carriage-readout" class="tw-brand-sub">COL 01 · LN 01</span>
+            </div>
+            <div class="tw-model-picker" title="Switch Typewriter Model">
+              <button type="button" class="tw-model-dot is-active" data-tw-model="classic" title="Classic Enamel (1950s)"></button>
+              <button type="button" class="tw-model-dot" data-tw-model="valentine" title="Valentine Red (1969)"></button>
+              <button type="button" class="tw-model-dot" data-tw-model="brass" title="Royal Brass (1920s)"></button>
+            </div>
+          </div>
+
+          <!-- Recessed Semicircular Steel Typebar Basket & Slotted Segment -->
+          <div class="tw-basket-housing">
+            <svg id="tw-typebar-svg" class="tw-typebar-svg" viewBox="0 0 260 68" preserveAspectRatio="xMidYMax meet">
+              <defs>
+                <radialGradient id="twBasketGrad" cx="50%" cy="18%" r="82%">
+                  <stop offset="0%" stop-color="#050504" />
+                  <stop offset="55%" stop-color="#121110" />
+                  <stop offset="88%" stop-color="#22201d" />
+                  <stop offset="100%" stop-color="#312e2a" />
+                </radialGradient>
+                <linearGradient id="twBasketRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="var(--tw-basket-rim-hi, #a8a298)" />
+                  <stop offset="50%" stop-color="var(--tw-basket-rim-mid, #59554e)" />
+                  <stop offset="100%" stop-color="#1e1c19" />
+                </linearGradient>
+                <linearGradient id="twSteelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7c7973" />
+                  <stop offset="45%" stop-color="#f5f3ee" />
+                  <stop offset="72%" stop-color="#b8b4ac" />
+                  <stop offset="100%" stop-color="#585550" />
+                </linearGradient>
+                <linearGradient id="twSegmentAnvil" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#9e9990" />
+                  <stop offset="45%" stop-color="#4e4b45" />
+                  <stop offset="100%" stop-color="#1c1a18" />
+                </linearGradient>
+                <linearGradient id="twFeltPad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="var(--tw-felt-hi, #8c2a26)" />
+                  <stop offset="100%" stop-color="var(--tw-felt-lo, #471210)" />
+                </linearGradient>
+              </defs>
+              <!-- Outer cast-iron recessed well -->
+              <path d="M 8,68 A 122,63 0 0,1 252,68 Z" fill="url(#twBasketGrad)" stroke="url(#twBasketRim)" stroke-width="2.4" />
+              <!-- Inner recessed shadow lip -->
+              <path d="M 14,68 A 116,58 0 0,1 246,68" fill="none" stroke="rgba(0,0,0,0.75)" stroke-width="4" />
+              <!-- Felt-lined curved typebar rest cushion -->
+              <path d="M 24,68 A 106,52 0 0,1 236,68" fill="none" stroke="url(#twFeltPad)" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M 25,68 A 105,51 0 0,1 235,68" fill="none" stroke="rgba(255,210,190,0.16)" stroke-width="1" />
+              <!-- Layered forged steel typebars (populated by JS) -->
+              <g id="tw-typebars-rest"></g>
+              <!-- Animated Forged Steel Striker Arm + Dual-Character Type Slug -->
+              <g id="tw-typebar-striker" class="tw-striker">
+                <line x1="130" y1="64" x2="130" y2="11" stroke="rgba(0,0,0,0.55)" stroke-width="5.2" stroke-linecap="round" />
+                <line x1="130" y1="64" x2="130" y2="10" stroke="url(#twSteelGrad)" stroke-width="3.4" stroke-linecap="round" />
+                <rect x="125" y="2.5" width="10" height="8.5" rx="1.4" fill="url(#twSteelGrad)" stroke="#3e3b36" stroke-width="0.9" />
+                <line x1="126.5" y1="6.7" x2="133.5" y2="6.7" stroke="#5a564f" stroke-width="0.8" />
+              </g>
+              <!-- Slotted steel pivot segment comb -->
+              <path d="M 72,68 A 58,28 0 0,1 188,68 Z" fill="url(#twSegmentAnvil)" stroke="#706b62" stroke-width="1.4" />
+              <path d="M 86,68 A 44,20 0 0,1 174,68 Z" fill="#141311" stroke="#423e39" stroke-width="1.2" />
+              <!-- Center pivot screw -->
+              <circle cx="130" cy="60" r="3.4" fill="#9a948a" stroke="#2c2a26" stroke-width="1" />
+              <line x1="127.8" y1="59.2" x2="132.2" y2="60.8" stroke="#252320" stroke-width="1" />
+            </svg>
+          </div>
+
+          <!-- Right Ribbon Spool Housing & Mechanical Controls -->
+          <div class="tw-shoulder tw-shoulder-right">
+            <div class="tw-controls-cluster">
+              <div class="tw-ribbon-lever" title="Ink Ribbon Color">
+                <button type="button" class="tw-ribbon-dot is-active" data-tw-ribbon="black" title="Black Carbon Ink"></button>
+                <button type="button" class="tw-ribbon-dot" data-tw-ribbon="red" title="Red Ribbon Ink"></button>
+                <button type="button" class="tw-ribbon-dot" data-tw-ribbon="sepia" title="Vintage Sepia Ink"></button>
+              </div>
+              <button type="button" id="tw-sound-toggle" class="tw-mech-switch is-on" title="Toggle Mechanical Sound">
+                <span class="tw-led"></span>
+                <span id="tw-sound-label">SOUND</span>
+              </button>
+              <button type="button" id="tw-keys-toggle" class="tw-mech-switch is-on" title="Show/Hide Typewriter Keys">
+                <span id="tw-keys-label">KEYS</span>
+              </button>
+            </div>
+            <div class="tw-spool-window">
+              <div id="tw-spool-right" class="tw-spool">
+                <span class="tw-spool-ribbon-coil"></span>
+                <span class="tw-spool-flange">
+                  <span class="tw-spool-cutout tw-cut-1"></span>
+                  <span class="tw-spool-cutout tw-cut-2"></span>
+                  <span class="tw-spool-cutout tw-cut-3"></span>
+                </span>
+                <span class="tw-spool-hub"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Chrome Divider Trim + Staggered Round Mechanical Typewriter Keyboard -->
+        <div class="tw-chrome-trim"></div>
+        <div id="tw-keyboard" class="tw-keyboard"></div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
