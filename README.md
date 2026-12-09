@@ -42,6 +42,21 @@ Switch instantly between three handcrafted vintage mechanical typewriters (`View
 
 ## Download
 
+### Homebrew (macOS 14+ Apple Silicon)
+
+```bash
+brew tap artlands/typeitdown https://github.com/Artlands/Typeitdown
+brew install --cask typeitdown
+```
+
+To upgrade later:
+
+```bash
+brew upgrade --cask typeitdown
+```
+
+### Direct Download
+
 Download the latest macOS app bundle from [GitHub Releases](https://github.com/Artlands/Typeitdown/releases).
 
 > **Note on Gatekeeper**: Since builds are ad-hoc signed, on first launch right-click `Typeitdown.app` → **Open** (or run `xattr -cr /Applications/Typeitdown.app`).
@@ -77,6 +92,7 @@ open build/Typeitdown.app
 - `WebEditor/` — TypeScript + Vite editor bundle (TipTap/ProseMirror Visual editor, CodeMirror 6 Source Mode, mechanical Typewriter stage & Web Audio synthesizer, KaTeX, Mermaid, Lowlight, themes).
 - `Sources/Typeitdown/` — Native SwiftUI/AppKit macOS application, menus, sidebar, Find & Replace bar, custom `WKURLSchemeHandler`s, and PDF/HTML export.
 - `scripts/` — Icon generator (`AppIcon.icns`) and `.app` bundler.
+- `Casks/` — Homebrew Cask formula (`typeitdown.rb`).
 - `docs/images/` — README showcase figures and animated typewriter demo.
 
 ## Support
