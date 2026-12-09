@@ -39,6 +39,8 @@ class TypeitdownBridge {
   private changeDebounce: number | null = null;
   private suppressScrollRatchetUntil = 0;
   private lastSearch = { query: '', caseSensitive: false, useRegex: false };
+  private dprMediaQuery: MediaQueryList | null = null;
+  private dprChangeListener: (() => void) | null = null;
 
   constructor() {
     this.wysiwygContainer = document.getElementById('wysiwyg-container')!;
@@ -185,8 +187,37 @@ class TypeitdownBridge {
       ro.observe(shell);
     }
 
+    // Track display scale (Retina <-> external 1x monitor) changes dynamically
+    this.typewriterStage.refreshDisplayMetrics();
+    this.observeDevicePixelRatio();
+
     // Notify Swift that the web editor is ready
     postToNative('ready');
+  }
+
+  private observeDevicePixelRatio() {
+    if (this.dprMediaQuery && this.dprChangeListener) {
+      this.dprMediaQuery.removeEventListener('change', this.dprChangeListener);
+    }
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    const onChange = () => {
+      this.handleDisplayScaleChange();
+      this.observeDevicePixelRatio();
+    };
+    this.dprMediaQuery = mq;
+    this.dprChangeListener = onChange;
+    mq.addEventListener('change', onChange, { once: true });
+  }
+
+  public handleDisplayScaleChange() {
+    this.typewriterStage.refreshDisplayMetrics();
+    this.source.requestMeasure();
+    requestAnimationFrame(() => {
+      this.recenterTypewriter(true);
+      this.wysiwyg.updateTableToolbar();
+      this.syncCarriage();
+    });
   }
 
   public syncCarriage() {

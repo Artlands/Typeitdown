@@ -450,6 +450,11 @@ final class EditorBridgeController: NSObject, WKScriptMessageHandler, WKNavigati
         eval("window.typeitdown?.setFontScale(\(scale))")
     }
 
+    func handleDisplayScaleChange() {
+        webView.needsDisplay = true
+        eval("window.typeitdown?.handleDisplayScaleChange()")
+    }
+
     func scrollToHeading(_ index: Int) {
         eval("window.typeitdown?.scrollToHeading(\(index))")
     }

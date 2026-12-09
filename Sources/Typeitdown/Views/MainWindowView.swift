@@ -234,6 +234,9 @@ struct MainWindowView: View {
                 isDirty: appState.isDirty,
                 onFullScreenChange: { full in
                     appState.handleFullScreenChanged(full)
+                },
+                onDisplayScaleChange: {
+                    appState.bridge.handleDisplayScaleChange()
                 }
             )
         )
@@ -250,11 +253,13 @@ private struct WindowAppearanceConfigurator: NSViewRepresentable {
     let title: String
     let isDirty: Bool
     let onFullScreenChange: (Bool) -> Void
+    let onDisplayScaleChange: () -> Void
 
     @MainActor
     final class Coordinator: NSObject {
         weak var observedWindow: NSWindow?
         var onFullScreenChange: ((Bool) -> Void)?
+        var onDisplayScaleChange: (() -> Void)?
 
         func observe(window: NSWindow) {
             guard observedWindow !== window else { return }
@@ -265,6 +270,8 @@ private struct WindowAppearanceConfigurator: NSViewRepresentable {
             nc.addObserver(self, selector: #selector(handleEnterFullScreen), name: NSWindow.didEnterFullScreenNotification, object: window)
             nc.addObserver(self, selector: #selector(handleExitFullScreen), name: NSWindow.willExitFullScreenNotification, object: window)
             nc.addObserver(self, selector: #selector(handleExitFullScreen), name: NSWindow.didExitFullScreenNotification, object: window)
+            nc.addObserver(self, selector: #selector(handleDisplayScaleChanged), name: NSWindow.didChangeBackingPropertiesNotification, object: window)
+            nc.addObserver(self, selector: #selector(handleDisplayScaleChanged), name: NSWindow.didChangeScreenNotification, object: window)
             onFullScreenChange?(window.styleMask.contains(.fullScreen))
         }
 
@@ -274,6 +281,10 @@ private struct WindowAppearanceConfigurator: NSViewRepresentable {
 
         @objc private func handleExitFullScreen(_ note: Notification) {
             onFullScreenChange?(false)
+        }
+
+        @objc private func handleDisplayScaleChanged(_ note: Notification) {
+            onDisplayScaleChange?()
         }
 
         func clear() {
@@ -293,6 +304,7 @@ private struct WindowAppearanceConfigurator: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         context.coordinator.onFullScreenChange = onFullScreenChange
+        context.coordinator.onDisplayScaleChange = onDisplayScaleChange
         DispatchQueue.main.async {
             if let win = view.window {
                 apply(to: win)
@@ -304,6 +316,7 @@ private struct WindowAppearanceConfigurator: NSViewRepresentable {
 
     func updateNSView(_ nsView: NSView, context: Context) {
         context.coordinator.onFullScreenChange = onFullScreenChange
+        context.coordinator.onDisplayScaleChange = onDisplayScaleChange
         DispatchQueue.main.async {
             if let win = nsView.window {
                 apply(to: win)

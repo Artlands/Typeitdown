@@ -632,12 +632,32 @@ export class TypewriterStageController {
   public updateMachineZoom() {
     const fullHeight = window.innerHeight <= 620 ? 266 : 304;
     const baseHeight = this.showKeys ? fullHeight : 112;
-    const baseWidth = 876;
-    const availableWidth = Math.max(360, window.innerWidth - (this.enabled ? this.noteInset : 0) - 8);
+    const baseWidth = 868;
+    const availableWidth = Math.max(360, window.innerWidth - (this.enabled ? this.noteInset : 0) - 4);
     const maxHeightScale = Math.max(0.65, (window.innerHeight * 0.52) / baseHeight);
     const maxWidthScale = Math.max(0.65, availableWidth / baseWidth);
-    const effective = Math.max(0.65, Math.min(this.editorZoom, maxHeightScale, maxWidthScale));
+    let effective = Math.max(0.65, Math.min(this.editorZoom, maxHeightScale, maxWidthScale));
+    if (Math.abs(effective - 1) < 0.012 && availableWidth >= baseWidth - 4) {
+      effective = 1;
+    }
     document.body.style.setProperty('--tw-zoom', effective.toFixed(4));
+  }
+
+  /**
+   * Updates display-density styling and refreshes typewriter geometry when the
+   * window moves between monitors with different backing scale factors (e.g., 2x Retina <-> 1x external).
+   */
+  public refreshDisplayMetrics() {
+    const dpr = window.devicePixelRatio || 1;
+    document.documentElement.classList.toggle('low-dpi', dpr < 1.5);
+    this.updateMachineZoom();
+    this.lastGuideX = Number.NaN;
+    if (this.enabled) {
+      // Force WebKit to discard any stale offscreen tile cache after a backingScaleFactor change
+      this.stageEl.style.visibility = 'hidden';
+      void this.stageEl.offsetHeight;
+      this.stageEl.style.visibility = '';
+    }
   }
 
   public getRibbon(): RibbonInk {
@@ -778,7 +798,7 @@ export class TypewriterStageController {
     // Swing this specific bar inward & upward from its resting fan angle toward the platen impact zone
     const impactAngle = restAngle * 0.16;
     barEl.classList.add('is-striking');
-    barEl.style.transform = `rotate(${impactAngle.toFixed(1)}deg) translateY(-18px) scaleY(1.26)`;
+    barEl.style.transform = `rotate(${impactAngle.toFixed(1)}deg) translateY(-26.5%) scaleY(1.26)`;
 
     const timerId = window.setTimeout(() => {
       this.typebarTimers.delete(barIndex);
