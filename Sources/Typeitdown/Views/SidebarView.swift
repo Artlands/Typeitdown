@@ -42,6 +42,7 @@ struct SidebarView: View {
                 OutlineSidebarContent(appState: appState)
             }
 
+            #if !APP_STORE
             Divider().opacity(0.45)
 
             Button {
@@ -65,6 +66,7 @@ struct SidebarView: View {
             }
             .buttonStyle(.plain)
             .help("Support Typeitdown development on GitHub Sponsors")
+            #endif
         }
         .frame(minWidth: 210, idealWidth: 245, maxWidth: 340)
         .background(appState.theme.chromeBackground)

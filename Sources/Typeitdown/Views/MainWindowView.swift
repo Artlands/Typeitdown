@@ -241,9 +241,14 @@ struct MainWindowView: View {
             )
         )
         .frame(minWidth: 740, minHeight: 500)
+        #if !APP_STORE
         .sheet(isPresented: $appState.isSupportSheetPresented) {
             SupportView()
         }
+        .sheet(isPresented: $appState.isUpdateSheetPresented) {
+            UpdateView(appState: appState)
+        }
+        #endif
     }
 }
 
@@ -652,6 +657,31 @@ private struct BottomStatusBar: View {
                 .frame(width: 195)
             }
 
+            #if !APP_STORE
+            // Discreet Update Available pill (only shown when a newer non-skipped release is found)
+            if appState.updater.shouldShowUpdateBadge, let release = appState.updater.state.availableRelease {
+                Button {
+                    appState.isUpdateSheetPresented = true
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.system(size: 10))
+                        Text("v\(release.version)")
+                            .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(
+                        Capsule()
+                            .fill(Color.accentColor.opacity(0.16))
+                    )
+                    .foregroundStyle(Color.accentColor)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .help("Update available: Typeitdown v\(release.version)")
+            }
+
             // Discreet Support / GitHub Sponsors trigger
             Button {
                 appState.isSupportSheetPresented = true
@@ -664,6 +694,7 @@ private struct BottomStatusBar: View {
             }
             .buttonStyle(.plain)
             .help("Support Typeitdown on GitHub Sponsors")
+            #endif
         }
         .padding(.horizontal, 12)
         .frame(height: isFloating ? 32 : 28)

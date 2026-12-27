@@ -17,6 +17,7 @@ let package = Package(
                 .copy("Resources/WebEditor"),
                 .copy("Resources/SampleWelcome.md")
             ]
-        )
+        ),
+        .testTarget(name: "TypeitdownTests", dependencies: ["Typeitdown"])
     ]
 )

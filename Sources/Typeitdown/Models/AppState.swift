@@ -10,7 +10,17 @@ final class AppState {
     // Document state
     var currentFileURL: URL?
     var markdownContent: String = ""
-    var isDirty: Bool = false
+    private(set) var isDirty: Bool = false
+    private(set) var documentID = UUID()
+    private var revision = 0
+
+    func editorDidChange() {
+        revision += 1
+        isDirty = true
+    }
+
+    @ObservationIgnored
+    private var workspaceScan: Task<[FileTreeItem], Never>?
 
     // Workspace state
     var workspaceFolderURL: URL?
@@ -100,7 +110,19 @@ final class AppState {
     }
 
     var isFullScreen: Bool = false
+    #if !APP_STORE
     var isSupportSheetPresented: Bool = false
+    var isUpdateSheetPresented: Bool = false
+
+    // Release notifications (GitHub Releases)
+    let updater = UpdateService()
+
+    func checkForUpdates() {
+        isUpdateSheetPresented = true
+        Task { await updater.checkForUpdates() }
+    }
+
+    #endif
 
     func handleFullScreenChanged(_ entered: Bool) {
         if isFullScreen != entered {
@@ -210,15 +232,17 @@ final class AppState {
             self.markdownContent = "# Untitled\n\nStart writing in Markdown...\n"
         }
 
+        #if !APP_STORE
         // Restore last opened workspace folder if still present
         if let savedFolderPath = defaults.string(forKey: "typeitdown.lastFolder") {
             let folderURL = URL(fileURLWithPath: savedFolderPath)
             var isDir: ObjCBool = false
             if FileManager.default.fileExists(atPath: folderURL.path, isDirectory: &isDir), isDir.boolValue {
                 self.workspaceFolderURL = folderURL
-                self.fileTree = FileService.scanFolder(at: folderURL)
+                refreshWorkspace()
             }
         }
+        #endif
     }
 
     var documentTitle: String {
@@ -288,6 +312,7 @@ final class AppState {
                 }
                 guard canProceed else { return }
             }
+            documentID = UUID()
             currentFileURL = nil
             markdownContent = ""
             isDirty = false
@@ -316,6 +341,7 @@ final class AppState {
 
             do {
                 let text = try FileService.readText(at: url)
+                documentID = UUID()
                 currentFileURL = url.standardizedFileURL
                 markdownContent = text
                 isDirty = false
@@ -323,10 +349,12 @@ final class AppState {
                 findMatchTotal = 0
                 bridge.loadMarkdown(text)
 
+                #if !APP_STORE
                 // If no workspace folder is open yet, open the file's parent folder
                 if workspaceFolderURL == nil {
                     setWorkspaceFolder(url.deletingLastPathComponent(), switchToFilesTab: false)
                 }
+                #endif
             } catch {
                 FileService.showError(title: "Could Not Open File", message: error.localizedDescription)
             }
@@ -339,8 +367,11 @@ final class AppState {
     }
 
     func setWorkspaceFolder(_ url: URL, switchToFilesTab: Bool = true) {
+        if workspaceFolderURL != url { fileTree = [] }
         workspaceFolderURL = url
+        #if !APP_STORE
         UserDefaults.standard.set(url.path, forKey: "typeitdown.lastFolder")
+        #endif
         refreshWorkspace()
         if switchToFilesTab {
             sidebarTab = .files
@@ -349,58 +380,78 @@ final class AppState {
     }
 
     func refreshWorkspace() {
+        workspaceScan?.cancel()
+        workspaceScan = nil
         guard let folder = workspaceFolderURL else {
             fileTree = []
             return
         }
-        fileTree = FileService.scanFolder(at: folder)
+        let scan = Task.detached(priority: .utility) {
+            FileService.scanFolder(at: folder)
+        }
+        workspaceScan = scan
+        Task { [weak self] in
+            let tree = await scan.value
+            guard let self, self.workspaceScan == scan, self.workspaceFolderURL == folder else { return }
+            self.fileTree = tree
+            self.workspaceScan = nil
+        }
     }
 
     @discardableResult
     func saveDocument() async -> Bool {
-        if let latest = await bridge.fetchMarkdown() {
-            markdownContent = latest
-        }
-
-        if let url = currentFileURL {
-            do {
-                try FileService.writeText(markdownContent, to: url)
-                isDirty = false
-                showToast("Saved \(url.lastPathComponent)")
-                return true
-            } catch {
-                FileService.showError(title: "Save Failed", message: error.localizedDescription)
-                return false
-            }
-        } else {
-            return await saveDocumentAs()
-        }
+        await saveDocument(asNewFile: currentFileURL == nil)
     }
 
     @discardableResult
     func saveDocumentAs() async -> Bool {
-        if let latest = await bridge.fetchMarkdown() {
-            markdownContent = latest
-        }
+        await saveDocument(asNewFile: true)
+    }
 
-        guard let destURL = FileService.showSaveMarkdownPanel(
-            suggestedName: documentBaseName,
-            directory: currentDirectoryURL
-        ) else {
-            return false
-        }
+    private func saveDocument(asNewFile: Bool) async -> Bool {
+        let originalID = documentID
+        let originalURL = currentFileURL
+        let destination = asNewFile
+            ? FileService.showSaveMarkdownPanel(suggestedName: documentBaseName, directory: currentDirectoryURL)
+            : originalURL
+        guard let destination, originalID == documentID, originalURL == currentFileURL else { return false }
 
         do {
-            try FileService.writeText(markdownContent, to: destURL)
-            currentFileURL = destURL
-            isDirty = false
-            refreshWorkspace()
-            showToast("Saved \(destURL.lastPathComponent)")
+            try await writeDocument(to: destination) { id in
+                await self.bridge.fetchMarkdown(documentID: id)
+            }
+            if asNewFile { refreshWorkspace() }
+            showToast("Saved \(destination.lastPathComponent)")
             return true
         } catch {
             FileService.showError(title: "Save Failed", message: error.localizedDescription)
             return false
         }
+    }
+
+    enum SaveError: LocalizedError {
+        case editorUnavailable, documentChanged
+
+        var errorDescription: String? {
+            switch self {
+            case .editorUnavailable: return "Could not read the current text from the editor. Please try saving again."
+            case .documentChanged: return "The document changed during the save. Please try again."
+            }
+        }
+    }
+
+    func writeDocument(to destination: URL, fetch: (UUID) async -> String?) async throws {
+        let id = documentID
+        let url = currentFileURL
+        let version = revision
+        guard let latest = await fetch(id) else { throw SaveError.editorUnavailable }
+        guard id == documentID, url == currentFileURL, version == revision else {
+            throw SaveError.documentChanged
+        }
+        try FileService.writeText(latest, to: destination)
+        currentFileURL = destination
+        markdownContent = latest
+        isDirty = false
     }
 
     // MARK: - Workspace File Management

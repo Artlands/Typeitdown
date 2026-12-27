@@ -4,13 +4,13 @@ import UniformTypeIdentifiers
 
 @MainActor
 enum FileService {
-    static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "txt"]
+    nonisolated static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "txt"]
     static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "svg", "heic"]
-    private static let ignoredNames: Set<String> = [
+    private nonisolated static let ignoredNames: Set<String> = [
         ".git", ".svn", ".hg", ".DS_Store", "node_modules", ".build", ".swiftpm", "DerivedData"
     ]
 
-    static func isMarkdownFile(_ url: URL) -> Bool {
+    nonisolated static func isMarkdownFile(_ url: URL) -> Bool {
         markdownExtensions.contains(url.pathExtension.lowercased())
     }
 
@@ -18,12 +18,12 @@ enum FileService {
         imageExtensions.contains(url.pathExtension.lowercased())
     }
 
-    static func scanFolder(at rootURL: URL, maxDepth: Int = 5) -> [FileTreeItem] {
+    nonisolated static func scanFolder(at rootURL: URL, maxDepth: Int = 5) -> [FileTreeItem] {
         scanDirectory(url: rootURL, depth: 0, maxDepth: maxDepth)
     }
 
-    private static func scanDirectory(url: URL, depth: Int, maxDepth: Int) -> [FileTreeItem] {
-        guard depth <= maxDepth else { return [] }
+    private nonisolated static func scanDirectory(url: URL, depth: Int, maxDepth: Int) -> [FileTreeItem] {
+        guard !Task.isCancelled, depth <= maxDepth else { return [] }
         let fm = FileManager.default
         guard let contents = try? fm.contentsOfDirectory(
             at: url,
@@ -37,6 +37,7 @@ enum FileService {
         var files: [FileTreeItem] = []
 
         for itemURL in contents {
+            if Task.isCancelled { return [] }
             let name = itemURL.lastPathComponent
             if ignoredNames.contains(name) || name.hasPrefix(".") { continue }
 

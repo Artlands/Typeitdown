@@ -7,6 +7,26 @@
 </head>
 <body>
   <div id="app-shell">
+    <!-- Rear Carriage Rail, Margin Stops & Vulcanized Rubber Platen Cylinder (behind paper) -->
+    <div id="tw-platen-backdrop" class="tw-platen-backdrop hidden" aria-hidden="true">
+      <div class="tw-machine-inner tw-backdrop-inner">
+        <div class="tw-carriage-assembly tw-backdrop-carriage">
+          <!-- Rear Paper Support Lip & Margin Stops -->
+          <div class="tw-carriage-rail" aria-hidden="true">
+            <span class="tw-margin-stop tw-margin-stop-left"></span>
+            <span class="tw-margin-stop tw-margin-stop-right"></span>
+          </div>
+          <!-- Full-width Vulcanized Rubber Platen Cylinder behind the paper -->
+          <div class="tw-platen-row tw-backdrop-platen-row">
+            <div class="tw-platen-rubber-drum">
+              <div class="tw-platen-grain-clip" aria-hidden="true"><div class="tw-platen-rubber-grain"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tw-backdrop-body-spacer"></div>
+      </div>
+    </div>
+
     <main id="wysiwyg-container" class="editor-surface">
       <div id="table-toolbar" class="floating-toolbar hidden" role="toolbar" aria-label="Table controls">
         <button data-table-action="addRowBefore" title="Add Row Above">+ Row ↑</button>
@@ -29,17 +49,14 @@
       <div id="source-editor"></div>
     </main>
 
+    <!-- Soft Overhead Desk-Lamp Drape Lighting Overlay (visible only in Typewriter Mode) -->
+    <div id="tw-paper-drape-light" class="tw-paper-drape-light hidden" aria-hidden="true"></div>
+
     <!-- Realistic Mechanical Typewriter Machine (visible only in Typewriter Mode) -->
     <div id="typewriter-stage" class="tw-machine hidden" aria-hidden="true">
       <div class="tw-machine-inner">
       <!-- 1. Carriage, Return Lever, Platen Roller, Paper Bail & Ribbon Vibrator -->
       <div class="tw-carriage-assembly">
-        <!-- Rear Paper Support Lip & Margin Stops -->
-        <div class="tw-carriage-rail" aria-hidden="true">
-          <span class="tw-margin-stop tw-margin-stop-left"></span>
-          <span class="tw-margin-stop tw-margin-stop-right"></span>
-        </div>
-
         <!-- Sculpted Curved Chrome/Brass Carriage Return Lever -->
         <div id="tw-return-lever" class="tw-return-lever" title="Carriage Return (Enter)">
           <svg class="tw-return-lever-svg" viewBox="0 0 88 46" aria-hidden="true">
@@ -70,7 +87,7 @@
           </svg>
         </div>
 
-        <!-- Platen Cylinder + Animated Knurled Knobs + End Cheeks -->
+        <!-- Platen Cylinder Frame (transparent center so paper wraps over roller) + Knobs + Paper Bail -->
         <div class="tw-platen-row">
           <div id="tw-knob-left" class="tw-platen-knob tw-knob-left" title="Drag or scroll to roll paper">
             <span class="tw-knob-cap"></span>
@@ -81,8 +98,9 @@
           <div class="tw-platen-shaft"></div>
           <div class="tw-carriage-cheek tw-cheek-left" aria-hidden="true"></div>
           <div id="tw-platen-roller" class="tw-platen-roller">
-            <div class="tw-platen-grain-clip" aria-hidden="true"><div class="tw-platen-rubber-grain"></div></div>
-            <!-- Chrome Paper Bail Rod + Pinch Rollers + Etched Scale -->
+            <!-- Cylindrical wrap highlight, paper-bail cast shadow & lower platen curvature shading -->
+            <div class="tw-platen-paper-shade" aria-hidden="true"></div>
+            <!-- Chrome Paper Bail Rod + Pinch Rollers + Etched Scale (clamps paper against platen) -->
             <div class="tw-paper-bail">
               <span class="tw-bail-arm tw-bail-arm-left" aria-hidden="true"></span>
               <span class="tw-bail-roller"><span class="tw-bail-roller-knurl"></span><span class="tw-bail-roller-sheen"></span></span>

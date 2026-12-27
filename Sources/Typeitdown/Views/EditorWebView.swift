@@ -68,13 +68,14 @@ final class EditorBridgeController: NSObject, WKScriptMessageHandler, WKNavigati
 
         config.setURLSchemeHandler(appHandler, forURLScheme: "typeitdown-app")
         config.setURLSchemeHandler(fileHandler, forURLScheme: "typeitdown-file")
-        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
 
         let contentController = WKUserContentController()
         config.userContentController = contentController
 
         let wv = DropTargetWKWebView(frame: .zero, configuration: config)
-        wv.setValue(false, forKey: "drawsBackground")
+        #if DEBUG
+        wv.isInspectable = true
+        #endif
         self.webView = wv
 
         super.init()
@@ -115,10 +116,13 @@ final class EditorBridgeController: NSObject, WKScriptMessageHandler, WKNavigati
             appState?.onEditorReady()
 
         case "dirtyChanged":
-            appState?.isDirty = body["isDirty"] as? Bool ?? true
+            guard let appState, body["documentID"] as? String == appState.documentID.uuidString else { return }
+            appState.editorDidChange()
 
         case "contentChanged":
-            appState?.markdownContent = body["markdown"] as? String ?? ""
+            guard let appState, body["documentID"] as? String == appState.documentID.uuidString,
+                  let text = body["markdown"] as? String else { return }
+            appState.markdownContent = text
 
         case "outlineChanged":
             let rawItems = body["items"] as? [[String: Any]] ?? []
@@ -415,11 +419,13 @@ final class EditorBridgeController: NSObject, WKScriptMessageHandler, WKNavigati
     }
 
     func loadMarkdown(_ markdown: String) {
-        eval("window.typeitdown?.loadMarkdown(\(jsStringLiteral(markdown)))")
+        guard let id = appState?.documentID.uuidString else { return }
+        eval("window.typeitdown?.loadMarkdown(\(jsStringLiteral(markdown)), \(jsStringLiteral(id)))")
     }
 
-    func fetchMarkdown() async -> String? {
-        try? await webView.evaluateJavaScript("window.typeitdown?.getMarkdown()") as? String
+    func fetchMarkdown(documentID: UUID) async -> String? {
+        let id = jsStringLiteral(documentID.uuidString)
+        return try? await webView.evaluateJavaScript("window.typeitdown?.getDocumentMarkdown(\(id))") as? String
     }
 
     func setSourceMode(_ enabled: Bool) {
@@ -532,7 +538,6 @@ final class EditorBridgeController: NSObject, WKScriptMessageHandler, WKNavigati
         )
         offscreenWindow.isReleasedWhenClosed = false
         let offscreen = WKWebView(frame: NSRect(x: 0, y: 0, width: 612, height: 792), configuration: config)
-        offscreen.setValue(false, forKey: "drawsBackground")
         offscreen.navigationDelegate = self
         offscreenWindow.contentView?.addSubview(offscreen)
 

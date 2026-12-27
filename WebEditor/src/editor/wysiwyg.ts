@@ -1,5 +1,6 @@
-import { Editor } from '@tiptap/core';
-import { TextSelection } from '@tiptap/pm/state';
+import { previousGraphemeLength } from './grapheme';
+import { Editor, createDocument } from '@tiptap/core';
+import { EditorState, TextSelection } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
 import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
@@ -60,7 +61,6 @@ export class WysiwygController {
   private callbacks: WysiwygCallbacks;
   private typewriterEnabled = false;
   private activeRibbonInk: 'black' | 'red' | 'sepia' = 'black';
-  private suppressChange = false;
   private isPointerSelecting = false;
   private dragPointerX = 0;
   private dragPointerY = 0;
@@ -149,9 +149,7 @@ export class WysiwygController {
         },
       },
       onUpdate: () => {
-        if (!this.suppressChange) {
-          this.callbacks.onChange();
-        }
+        this.callbacks.onChange();
         this.emitOutlineAndStats();
         this.updateTableToolbar();
         if (this.typewriterEnabled && !this.isPointerSelecting) {
@@ -351,17 +349,12 @@ export class WysiwygController {
   }
 
   public setMarkdown(markdown: string) {
-    this.suppressChange = true;
-    try {
-      const html = markdownToHtml(markdown);
-      this.editor.commands.setContent(html, false);
-      this.emitOutlineAndStats();
-      if (this.typewriterEnabled) {
-        this.applyStoredRibbonInk();
-      }
-    } finally {
-      this.suppressChange = false;
-    }
+    // A fresh state resets history and plugin positions without replacing the view.
+    const doc = createDocument(markdownToHtml(markdown), this.editor.schema);
+    this.editor.view.updateState(EditorState.create({ doc, plugins: this.editor.state.plugins }));
+    this.emitOutlineAndStats();
+    this.updateTableToolbar();
+    if (this.typewriterEnabled) this.applyStoredRibbonInk();
   }
 
   public getMarkdown(): string {
@@ -374,7 +367,8 @@ export class WysiwygController {
   }
 
   public setMarkdownAtSourceOffset(markdown: string, sourceOffset: number) {
-    this.setMarkdown(markdown);
+    if (this.getMarkdown() !== markdown) this.setMarkdown(markdown);
+    else this.emitOutlineAndStats();
     try {
       const doc = this.editor.state.doc;
       const targetPos = mapMarkdownOffsetToPmPos(doc, markdown, sourceOffset);
@@ -484,7 +478,7 @@ export class WysiwygController {
     const platen = document.querySelector('.tw-platen-roller') as HTMLElement | null;
     const platenTop = platen ? platen.getBoundingClientRect().top : containerRect.bottom;
     const topZone = containerRect.top + 24;
-    const bottomZone = Math.max(topZone + 48, platenTop - Math.round(26 * twZoom));
+    const bottomZone = Math.max(topZone + 48, platenTop - Math.round(18 * twZoom));
     return { topZone, bottomZone };
   }
 
@@ -548,7 +542,7 @@ export class WysiwygController {
       const twZoom = parseFloat(getComputedStyle(document.body).getPropertyValue('--tw-zoom')) || 1;
       const platen = document.querySelector('.tw-platen-roller') as HTMLElement | null;
       const platenTop = platen ? platen.getBoundingClientRect().top : containerRect.bottom;
-      const maxBottom = Math.max(containerRect.top + 60, platenTop - Math.round(32 * twZoom));
+      const maxBottom = Math.max(containerRect.top + 60, platenTop - Math.round(20 * twZoom));
       if (coords.bottom > maxBottom) {
         const delta = coords.bottom - maxBottom;
         const maxScroll = Math.max(0, this.container.scrollHeight - this.container.clientHeight);
@@ -615,8 +609,8 @@ export class WysiwygController {
       const twZoom = parseFloat(getComputedStyle(document.body).getPropertyValue('--tw-zoom')) || 1;
       const platen = document.querySelector('.tw-platen-roller') as HTMLElement | null;
       const platenTop = platen ? platen.getBoundingClientRect().top : containerRect.bottom;
-      // Keep active line baseline cleanly above the zoomed ribbon vibrator & red type-guide
-      const desiredViewportBottom = Math.max(containerRect.top + 60, platenTop - Math.round(32 * twZoom));
+      // Keep active line baseline cleanly above the zoomed chrome paper-bail ruler
+      const desiredViewportBottom = Math.max(containerRect.top + 60, platenTop - Math.round(20 * twZoom));
       const delta = coords.bottom - desiredViewportBottom;
       const maxScroll = Math.max(0, this.container.scrollHeight - this.container.clientHeight);
       const clamped = Math.max(0, Math.min(maxScroll, this.container.scrollTop + delta));
@@ -897,7 +891,7 @@ export class WysiwygController {
     });
   }
 
-  public getExportBodyHtml(): string {
+  public async getExportBodyHtml(): Promise<string> {
     // Clone rendered DOM and strip interactive editor-only UI (headers, hidden textareas, search highlights, etc.)
     const clone = this.editor.view.dom.cloneNode(true) as HTMLElement;
     clone.querySelectorAll('.code-block-header, .math-block-editor, .math-inline-popover').forEach((el) => el.remove());
@@ -926,6 +920,29 @@ export class WysiwygController {
     });
     clone.querySelectorAll('.has-focus-block').forEach((el) => el.classList.remove('has-focus-block'));
     clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+    // Only the exported copy should contain embedded files. The live editor
+    // needs the original Markdown paths for subsequent saves.
+    const embedded = new Map<string, string>();
+    for (const img of clone.querySelectorAll('img')) {
+      const src = img.getAttribute('src') || '';
+      img.removeAttribute('data-raw-src');
+      if (!/^typeitdown-file:/i.test(src)) continue;
+      if (!embedded.has(src)) {
+        const response = await fetch(src);
+        const blob = await response.blob();
+        if (!response.ok || !blob.type.startsWith('image/')) {
+          throw new Error('Could not load a local image for export.');
+        }
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+        embedded.set(src, data);
+      }
+      img.src = embedded.get(src)!;
+    }
     return clone.innerHTML;
   }
 
@@ -961,7 +978,10 @@ export class WysiwygController {
       this.editor.commands.joinBackward();
       return;
     }
-    view.dispatch(state.tr.delete(from - 1, from).scrollIntoView());
+    const { parent, parentOffset } = state.selection.$from;
+    const before = parent.textBetween(0, parentOffset, '', '\uFFFC');
+    const length = previousGraphemeLength(before);
+    view.dispatch(state.tr.delete(from - length, from).scrollIntoView());
   }
 
   public focus() {

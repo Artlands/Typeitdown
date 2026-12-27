@@ -55,11 +55,17 @@ To upgrade later:
 brew upgrade --cask typeitdown
 ```
 
+### Update notifications for GitHub and Homebrew builds
+
+Use **Typeitdown → Check for Updates…** to check GitHub Releases. Automatic checks run at launch at most once per day after a successful check. You can turn them off in the update window. Install releases manually from GitHub or use Homebrew. The app does not replace its own bundle.
+
 ### Direct Download
 
 Download the latest macOS app bundle from [GitHub Releases](https://github.com/Artlands/Typeitdown/releases).
 
-> **Note on Gatekeeper**: Since builds are ad-hoc signed, on first launch right-click `Typeitdown.app` → **Open** (or run `xattr -cr /Applications/Typeitdown.app`).
+Starting with v1.0.2, the ZIP contains a Developer ID–signed app notarized by Apple. Unzip it and drag Typeitdown to Applications.
+
+[Help and support](SUPPORT.md) · [Privacy policy](PRIVACY.md)
 
 > Typeitdown is completely free and open source. Enjoying it? [**Sponsor on GitHub ♡**](https://github.com/sponsors/Artlands) or [**Donate via PayPal**](https://paypal.me/lijie0416).
 
@@ -87,6 +93,16 @@ open build/Typeitdown.app
    swift run
    ```
 
+### Regression tests
+
+From the repository root, rebuild the editor before running the macOS tests. The integration test loads the bundled editor in a real WKWebView and needs a macOS graphical session.
+
+```bash
+npm ci --prefix WebEditor
+npm run build --prefix WebEditor
+swift test
+```
+
 ## Project Structure
 
 - `WebEditor/` — TypeScript + Vite editor bundle (TipTap/ProseMirror Visual editor, CodeMirror 6 Source Mode, mechanical Typewriter stage & Web Audio synthesizer, KaTeX, Mermaid, Lowlight, themes).
@@ -102,4 +118,4 @@ Typeitdown is free and open source. If it makes your writing more enjoyable, con
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
 [![Donate via PayPal](https://img.shields.io/badge/Donate%20via%20PayPal-paypal.me%2Flijie0416-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/lijie0416)
 
-You can also click the **♡ Sponsor** button at the top of this repository, or open **Help → Support Typeitdown…** (or the ♡ icon in the status bar) right inside the app.
+You can also click the **♡ Sponsor** button at the top of this repository, or open **Help → Support Typeitdown…** (or the ♡ icon in the status bar) in the GitHub and Homebrew builds.

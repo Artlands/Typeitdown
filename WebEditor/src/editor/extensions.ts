@@ -684,11 +684,10 @@ export const EnhancedImage = Image.extend({
       src: {
         default: null,
         parseHTML: (el) => {
-          const raw = el.getAttribute('data-raw-src') || el.getAttribute('src') || '';
-          return resolveImageSrc(raw);
+          return resolveImageSrc(el.getAttribute('src') || '');
         },
         renderHTML: (attrs) => ({
-          src: resolveImageSrc(attrs.rawSrc || attrs.src || ''),
+          src: resolveImageSrc(attrs.src || attrs.rawSrc || ''),
         }),
       },
     };

@@ -1,3 +1,4 @@
+import { previousGraphemeLength } from './grapheme';
 import { EditorState, RangeSetBuilder, StateField, StateEffect } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, Decoration, DecorationSet } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
@@ -97,7 +98,6 @@ export interface SourceCallbacks {
 export class SourceController {
   private view: EditorView;
   private callbacks: SourceCallbacks;
-  private suppressChange = false;
   private headingLines: number[] = [];
   private typewriterEnabled = false;
   private isPointerSelecting = false;
@@ -108,11 +108,9 @@ export class SourceController {
   private scrollAnimRaf: number | null = null;
   private scrollTargetTop: number | null = null;
 
-  constructor(mountEl: HTMLElement, callbacks: SourceCallbacks) {
-    this.callbacks = callbacks;
-
-    const state = EditorState.create({
-      doc: '',
+  private createState(doc: string) {
+    return EditorState.create({
+      doc,
       extensions: [
         lineNumbers(),
         highlightActiveLine(),
@@ -125,9 +123,7 @@ export class SourceController {
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
-            if (!this.suppressChange) {
-              this.callbacks.onChange();
-            }
+            this.callbacks.onChange();
             this.emitOutlineAndStats();
             if (this.typewriterEnabled && !this.isPointerSelecting) {
               this.scheduleTypewriterScroll();
@@ -148,9 +144,13 @@ export class SourceController {
         }),
       ],
     });
+  }
+
+  constructor(mountEl: HTMLElement, callbacks: SourceCallbacks) {
+    this.callbacks = callbacks;
 
     this.view = new EditorView({
-      state,
+      state: this.createState(''),
       parent: mountEl,
     });
 
@@ -305,7 +305,7 @@ export class SourceController {
       const platen = document.querySelector('.tw-platen-roller') as HTMLElement | null;
       const platenTop = platen ? platen.getBoundingClientRect().top : containerRect.bottom;
       const topZone = containerRect.top + 24;
-      const bottomZone = Math.max(topZone + 48, platenTop - Math.round(26 * twZoom));
+      const bottomZone = Math.max(topZone + 48, platenTop - Math.round(18 * twZoom));
       return { topZone, bottomZone };
     };
 
@@ -367,7 +367,7 @@ export class SourceController {
       const twZoom = parseFloat(getComputedStyle(document.body).getPropertyValue('--tw-zoom')) || 1;
       const platen = document.querySelector('.tw-platen-roller') as HTMLElement | null;
       const platenTop = platen ? platen.getBoundingClientRect().top : containerRect.bottom;
-      const maxBottom = Math.max(containerRect.top + 60, platenTop - Math.round(32 * twZoom));
+      const maxBottom = Math.max(containerRect.top + 60, platenTop - Math.round(20 * twZoom));
       if (coords.bottom > maxBottom) {
         const delta = coords.bottom - maxBottom;
         const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
@@ -392,7 +392,7 @@ export class SourceController {
         const twZoom = parseFloat(getComputedStyle(document.body).getPropertyValue('--tw-zoom')) || 1;
         const platen = document.querySelector('.tw-platen-roller') as HTMLElement | null;
         const platenTop = platen ? platen.getBoundingClientRect().top : containerRect.bottom;
-        const desiredViewportBottom = Math.max(containerRect.top + 60, platenTop - Math.round(32 * twZoom));
+        const desiredViewportBottom = Math.max(containerRect.top + 60, platenTop - Math.round(20 * twZoom));
         const delta = coords.bottom - desiredViewportBottom;
         const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
         const clamped = Math.max(0, Math.min(maxScroll, container.scrollTop + delta));
@@ -416,26 +416,19 @@ export class SourceController {
   }
 
   public setMarkdown(text: string, caretOffset?: number) {
-    this.suppressChange = true;
-    try {
-      const clamped =
-        caretOffset !== undefined ? Math.max(0, Math.min(text.length, caretOffset)) : undefined;
-      this.view.dispatch({
-        changes: { from: 0, to: this.view.state.doc.length, insert: text },
-        ...(clamped !== undefined
-          ? {
-              selection: { anchor: clamped },
-              ...(this.typewriterEnabled ? {} : { effects: EditorView.scrollIntoView(clamped, { y: 'center' }) }),
-            }
-          : {}),
-      });
-      this.emitOutlineAndStats();
-      if (this.typewriterEnabled) {
-        requestAnimationFrame(() => this.scrollCursorToCenter(true));
-      }
-    } finally {
-      this.suppressChange = false;
+    // Loading a document must never become an undoable edit of the last one.
+    if (caretOffset === undefined || this.getMarkdown() !== text) {
+      this.view.setState(this.createState(text));
     }
+    if (caretOffset !== undefined) {
+      const anchor = Math.max(0, Math.min(this.view.state.doc.length, caretOffset));
+      this.view.dispatch({
+        selection: { anchor },
+        ...(this.typewriterEnabled ? {} : { effects: EditorView.scrollIntoView(anchor, { y: 'center' }) }),
+      });
+    }
+    this.emitOutlineAndStats();
+    if (this.typewriterEnabled) requestAnimationFrame(() => this.scrollCursorToCenter(true));
   }
 
   public getCaretOffset(): number {
@@ -579,7 +572,10 @@ export class SourceController {
     if (from !== to) {
       this.view.dispatch({ changes: { from, to, insert: '' }, selection: { anchor: from } });
     } else if (from > 0) {
-      this.view.dispatch({ changes: { from: from - 1, to: from, insert: '' }, selection: { anchor: from - 1 } });
+      const line = this.view.state.doc.lineAt(from);
+      const length = from === line.from ? 1 : previousGraphemeLength(line.text.slice(0, from - line.from));
+      const start = from - length;
+      this.view.dispatch({ changes: { from: start, to: from, insert: '' }, selection: { anchor: start } });
     }
     this.view.focus();
   }

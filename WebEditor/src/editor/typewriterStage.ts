@@ -106,6 +106,8 @@ const KEYBOARD_ROWS: KeySpec[][] = [
  */
 export class TypewriterStageController {
   private stageEl: HTMLElement;
+  private backdropEl: HTMLElement | null;
+  private drapeLightEl: HTMLElement | null;
   private typeGuideEl: HTMLElement;
   private rulerTicksEl: HTMLElement;
   private brandPlateEl: HTMLElement;
@@ -156,6 +158,8 @@ export class TypewriterStageController {
   constructor(callbacks: TypewriterStageCallbacks = {}) {
     this.callbacks = callbacks;
     this.stageEl = document.getElementById('typewriter-stage')!;
+    this.backdropEl = document.getElementById('tw-platen-backdrop');
+    this.drapeLightEl = document.getElementById('tw-paper-drape-light');
     this.typeGuideEl = document.getElementById('tw-type-guide')!;
     this.rulerTicksEl = document.getElementById('tw-ruler-ticks')!;
     this.brandPlateEl = document.getElementById('tw-brand-plate')!;
@@ -169,7 +173,7 @@ export class TypewriterStageController {
     this.knobRightEl = document.getElementById('tw-knob-right')!;
     this.knobKnurlEls = Array.from(this.stageEl.querySelectorAll<HTMLElement>('.tw-knob-knurl'));
     this.knobCollarEls = Array.from(this.stageEl.querySelectorAll<HTMLElement>('.tw-knob-collar'));
-    this.platenGrainEl = this.stageEl.querySelector<HTMLElement>('.tw-platen-rubber-grain');
+    this.platenGrainEl = document.querySelector<HTMLElement>('.tw-platen-rubber-grain');
     this.bailRollerKnurlEls = Array.from(this.stageEl.querySelectorAll<HTMLElement>('.tw-bail-roller-knurl'));
     this.spoolLeftEl = document.getElementById('tw-spool-left')!;
     this.spoolRightEl = document.getElementById('tw-spool-right')!;
@@ -630,8 +634,8 @@ export class TypewriterStageController {
   }
 
   public updateMachineZoom() {
-    const fullHeight = window.innerHeight <= 620 ? 266 : 304;
-    const baseHeight = this.showKeys ? fullHeight : 112;
+    const fullHeight = window.innerHeight <= 620 ? 274 : 312;
+    const baseHeight = this.showKeys ? fullHeight : 120;
     const baseWidth = 868;
     const availableWidth = Math.max(360, window.innerWidth - (this.enabled ? this.noteInset : 0) - 4);
     const maxHeightScale = Math.max(0.65, (window.innerHeight * 0.52) / baseHeight);
@@ -655,8 +659,10 @@ export class TypewriterStageController {
     if (this.enabled) {
       // Force WebKit to discard any stale offscreen tile cache after a backingScaleFactor change
       this.stageEl.style.visibility = 'hidden';
+      if (this.backdropEl) this.backdropEl.style.visibility = 'hidden';
       void this.stageEl.offsetHeight;
       this.stageEl.style.visibility = '';
+      if (this.backdropEl) this.backdropEl.style.visibility = '';
     }
   }
 
@@ -710,6 +716,14 @@ export class TypewriterStageController {
     document.body.setAttribute('data-tw-model', this.currentModel);
     this.stageEl.classList.toggle('hidden', !enabled);
     this.stageEl.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+    if (this.backdropEl) {
+      this.backdropEl.classList.toggle('hidden', !enabled);
+      this.backdropEl.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+    }
+    if (this.drapeLightEl) {
+      this.drapeLightEl.classList.toggle('hidden', !enabled);
+      this.drapeLightEl.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+    }
     if (enabled) {
       this.lastMarginBellLine = -1;
       this.updateMachineZoom();
@@ -832,13 +846,16 @@ export class TypewriterStageController {
       this.returnLeverEl.classList.add('is-pulling');
 
       this.stageEl.classList.remove('is-returning');
+      this.backdropEl?.classList.remove('is-returning');
       void this.stageEl.offsetWidth;
       this.stageEl.classList.add('is-returning');
+      this.backdropEl?.classList.add('is-returning');
 
       if (this.returnTimer !== null) window.clearTimeout(this.returnTimer);
       this.returnTimer = window.setTimeout(() => {
         this.returnLeverEl.classList.remove('is-pulling');
         this.stageEl.classList.remove('is-returning');
+        this.backdropEl?.classList.remove('is-returning');
       }, 280);
     }
   }

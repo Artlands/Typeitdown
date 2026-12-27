@@ -126,12 +126,14 @@ final class LocalFileSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
 
-        guard let data = try? Data(contentsOf: fileURL) else {
+        let imageURL = fileURL.resolvingSymlinksInPath()
+        guard UTType(filenameExtension: imageURL.pathExtension)?.conforms(to: .image) == true,
+              let data = try? Data(contentsOf: imageURL) else {
             urlSchemeTask.didFailWithError(NSError(domain: "TypeitdownFileScheme", code: 404))
             return
         }
 
-        let mime = ResourceLocator.mimeType(for: fileURL)
+        let mime = ResourceLocator.mimeType(for: imageURL)
         let response = HTTPURLResponse(
             url: url,
             statusCode: 200,

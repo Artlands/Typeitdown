@@ -220,7 +220,13 @@ function createMarkdownParser(): MarkdownIt {
     const token = tokens[idx];
     const raw = token.attrGet('src') || '';
     token.attrSet('data-raw-src', raw);
-    token.attrSet('src', resolveImageSrc(raw));
+    // markdown-it percent-encodes file names. Decode before encoding the
+    // entire path as a single query value for the local image handler.
+    let path = raw;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(raw)) {
+      try { path = decodeURIComponent(raw); } catch { /* Literal percent sign */ }
+    }
+    token.attrSet('src', resolveImageSrc(path));
     return defaultImage(tokens, idx, options, env, self);
   };
 
@@ -237,11 +243,27 @@ export function resolveImageSrc(rawSrc: string): string {
   return `typeitdown-file://local?path=${encodeURIComponent(rawSrc)}`;
 }
 
+export function imageMarkdown(alt: string, src: string, title?: string): string {
+  const label = alt.replace(/[\\[\]]/g, '\\$&');
+  const path = src.replace(/[\s()<>]/g, (ch) => ch === '(' ? '%28' : ch === ')' ? '%29' : encodeURIComponent(ch));
+  const caption = title ? ` "${title.replace(/[\\"]/g, '\\$&')}"` : '';
+  return `![${label}](${path}${caption})`;
+}
+
 export function markdownToHtml(markdown: string): string {
   const html = mdParser.render(markdown);
   // Use inert DOMParser so raw HTML <img> tags are rewritten without pre-fetching against typeitdown-app://
   const parsed = new DOMParser().parseFromString(html, 'text/html');
+  // Markdown-it includes the line ending before a closing fence. The serializer
+  // writes that separator itself, so remove exactly one on import.
+  parsed.body.querySelectorAll('pre > code').forEach((code) => {
+    code.textContent = (code.textContent || '').replace(/\n$/, '');
+  });
   parsed.body.querySelectorAll('img').forEach((img) => {
+    // TipTap images are block nodes. An enclosing paragraph otherwise turns
+    // into an extra blank line before each standalone image on import.
+    const parent = img.parentElement;
+    if (parent?.tagName === 'P' && parent.childNodes.length === 1) parent.replaceWith(img);
     if (!img.hasAttribute('data-raw-src')) {
       const raw = img.getAttribute('src') || '';
       img.setAttribute('data-raw-src', raw);
@@ -267,12 +289,21 @@ export interface SerializedMarkdownWithMap {
   segments: PosSegment[];
 }
 
-function serializeMarksWithOffset(
-  text: string,
-  marks: readonly Mark[]
-): { rendered: string; prefixLen: number } {
-  if (!text) return { rendered: '', prefixLen: 0 };
+// Escape literal syntax before wrapping the text in the user's actual marks.
+// Keep the original offsets of added backslashes for exact caret mapping.
+function escapeText(text: string, lineStart: boolean) {
+  const escapes: number[] = [];
+  const marker = lineStart ? /^( {0,3}\d{1,9})[.)](?=\s|$)|^ {0,3}(?:[-+](?=\s|$)|-{3,}|#{1,6}(?=\s|$)|>)/.exec(text) : null;
+  const markerIndex = marker ? (marker[1]?.length ?? marker[0].search(/\S/)) : -1;
+  const rendered = text.replace(/[\\`*_\[\]<$~]|&(?=#?\w+;)|=(?==)|[-+#>.)]/g, (ch, index) => {
+    if ('-+#>.)'.includes(ch) && index !== markerIndex) return ch;
+    escapes.push(index);
+    return '\\' + ch;
+  });
+  return { rendered, escapes };
+}
 
+function serializeMarksWithOffset(text: string, marks: readonly Mark[], lineStart = false) {
   const codeMark = marks.find((m) => m.type.name === 'code');
   let prefix = '';
   let suffix = '';
@@ -328,7 +359,8 @@ function serializeMarksWithOffset(
     suffix = `${suffix}](${href})`;
   }
 
-  return { rendered: `${prefix}${text}${suffix}`, prefixLen: prefix.length };
+  const body = codeMark ? { rendered: text, escapes: [] } : escapeText(text, lineStart);
+  return { rendered: prefix + body.rendered + suffix, prefixLen: prefix.length, escapes: body.escapes };
 }
 
 export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWithMap {
@@ -341,18 +373,29 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
 
   const emitInline = (node: PMNode, nodeContentStart: number) => {
     let offset = 0;
+    let lineStart = true;
     node.forEach((child) => {
       const childPos = nodeContentStart + offset;
       if (child.isText) {
         const text = child.text || '';
-        const { rendered, prefixLen } = serializeMarksWithOffset(text, child.marks);
+        const { rendered, prefixLen, escapes } = serializeMarksWithOffset(text, child.marks, lineStart);
         const textMdStart = out.length + prefixLen;
         append(rendered);
+        let start = 0;
+        let added = 0;
+        for (const index of escapes) {
+          if (index > start) {
+            segments.push({ pmFrom: childPos + start, pmTo: childPos + index,
+              mdFrom: textMdStart + start + added, mdTo: textMdStart + index + added });
+          }
+          start = index;
+          added++;
+        }
         segments.push({
-          pmFrom: childPos,
+          pmFrom: childPos + start,
           pmTo: childPos + text.length,
-          mdFrom: textMdStart,
-          mdTo: textMdStart + text.length,
+          mdFrom: textMdStart + start + added,
+          mdTo: textMdStart + text.length + added,
         });
       } else if (child.type.name === 'hardBreak') {
         const mdStart = out.length;
@@ -364,14 +407,13 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
         segments.push({ pmFrom: childPos, pmTo: childPos + child.nodeSize, mdFrom: mdStart, mdTo: out.length });
       } else if (child.type.name === 'image') {
         const mdStart = out.length;
-        const alt = child.attrs.alt || '';
-        const src = child.attrs.rawSrc || child.attrs.src || '';
-        const title = child.attrs.title ? ` "${child.attrs.title}"` : '';
-        append(`![${alt}](${src}${title})`);
+        const { alt, rawSrc, src, title } = child.attrs;
+        append(imageMarkdown(alt || '', rawSrc || src || '', title));
         segments.push({ pmFrom: childPos, pmTo: childPos + child.nodeSize, mdFrom: mdStart, mdTo: out.length });
       } else {
         emitInline(child, childPos + 1);
       }
+      lineStart = child.type.name === 'hardBreak';
       offset += child.nodeSize;
     });
 
@@ -468,6 +510,34 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
     }
   };
 
+  // Nested blocks need the list or quote prefix on every physical line.
+  // Translate the emitted offsets once, including those inside code blocks.
+  const emitPrefixedBlock = (child: PMNode, pos: number, prefix: string) => {
+    const start = out.length;
+    const firstSegment = segments.length;
+    emitBlock(child, pos);
+    const lines = out.slice(start).split('\n');
+    if (lines.length === 1) return;
+    const prefixes = lines.map((line, i) => i === 0 ? '' : line ? prefix : prefix.trimEnd());
+    out = out.slice(0, start) + lines.map((line, i) => prefixes[i] + line).join('\n');
+    let boundary = start + lines[0].length;
+    let line = 0;
+    let added = 0;
+    const shifted = (offset: number) => {
+      while (offset > boundary && line + 1 < lines.length) {
+        line++;
+        boundary += 1 + lines[line].length;
+        added += prefixes[line].length;
+      }
+      return offset + added;
+    };
+    for (let i = firstSegment; i < segments.length; ++i) {
+      const segment = segments[i];
+      segment.mdFrom = shifted(segment.mdFrom);
+      segment.mdTo = shifted(segment.mdTo);
+    }
+  };
+
   const emitListItem = (item: PMNode, itemPos: number, prefix: string, indent: string) => {
     const continuationIndent = indent + ' '.repeat(prefix.length);
     let childOffset = 1;
@@ -478,7 +548,7 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
         emitBlock(child, childPos, continuationIndent);
       } else {
         append(idx === 0 ? `${indent}${prefix}` : continuationIndent);
-        emitBlock(child, childPos, '');
+        emitPrefixedBlock(child, childPos, continuationIndent);
       }
       childOffset += child.nodeSize;
     });
@@ -501,24 +571,7 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
         node.forEach((child, _o, idx) => {
           if (idx > 0) append('\n>\n');
           append('> ');
-          const startOut = out.length;
-          const startSeg = segments.length;
-          emitBlock(child, pos + childOffset, '');
-          // Prefix any internal newlines emitted by nested multi-line blocks (lists, code blocks, hardBreaks)
-          let scan = startOut;
-          while (scan < out.length) {
-            const nl = out.indexOf('\n', scan);
-            if (nl === -1) break;
-            const insertAt = nl + 1;
-            const isBlankLine = insertAt >= out.length || out[insertAt] === '\n';
-            const prefix = isBlankLine ? '>' : '> ';
-            out = out.slice(0, insertAt) + prefix + out.slice(insertAt);
-            for (let s = startSeg; s < segments.length; s++) {
-              if (segments[s].mdFrom >= insertAt) segments[s].mdFrom += prefix.length;
-              if (segments[s].mdTo >= insertAt) segments[s].mdTo += prefix.length;
-            }
-            scan = insertAt + prefix.length;
-          }
+          emitPrefixedBlock(child, pos + childOffset, '> ');
           childOffset += child.nodeSize;
         });
         break;
@@ -561,13 +614,13 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
         const maxLen = backticks ? Math.max(...backticks.map((b) => b.length)) : 2;
         const fence = '`'.repeat(Math.max(3, maxLen + 1));
         append(`${fence}${lang}\n`);
-        const codeMdStart = out.length;
-        append(text);
-        segments.push({
-          pmFrom: pos + 1,
-          pmTo: pos + 1 + text.length,
-          mdFrom: codeMdStart,
-          mdTo: codeMdStart + text.length,
+        let codePos = pos + 1;
+        text.split('\n').forEach((line, index) => {
+          if (index) append('\n');
+          const start = out.length;
+          append(line);
+          segments.push({ pmFrom: codePos, pmTo: codePos + line.length, mdFrom: start, mdTo: out.length });
+          codePos += line.length + 1;
         });
         append(`\n${fence}`);
         break;
@@ -596,10 +649,8 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
       }
       case 'image': {
         const mdStart = out.length;
-        const alt = node.attrs.alt || '';
-        const src = node.attrs.rawSrc || node.attrs.src || '';
-        const title = node.attrs.title ? ` "${node.attrs.title}"` : '';
-        append(`![${alt}](${src}${title})`);
+        const { alt, rawSrc, src, title } = node.attrs;
+        append(imageMarkdown(alt || '', rawSrc || src || '', title));
         segments.push({ pmFrom: pos, pmTo: pos + node.nodeSize, mdFrom: mdStart, mdTo: out.length });
         break;
       }
@@ -616,22 +667,6 @@ export function serializeProsemirrorWithMap(doc: PMNode): SerializedMarkdownWith
     emitBlock(child, blockOffset, '');
     blockOffset += child.nodeSize;
   });
-
-  // Collapse runs of 3+ newlines while keeping segment mdFrom/mdTo offsets exact
-  let searchPos = 0;
-  while (searchPos < out.length) {
-    const match = /\n{3,}/.exec(out.slice(searchPos));
-    if (!match) break;
-    const matchStart = searchPos + match.index;
-    const removeCount = match[0].length - 2;
-    const cutStart = matchStart + 2;
-    out = out.slice(0, cutStart) + out.slice(cutStart + removeCount);
-    for (const seg of segments) {
-      if (seg.mdFrom > cutStart) seg.mdFrom = Math.max(cutStart, seg.mdFrom - removeCount);
-      if (seg.mdTo > cutStart) seg.mdTo = Math.max(cutStart, seg.mdTo - removeCount);
-    }
-    searchPos = cutStart;
-  }
 
   const markdown = out.trimEnd() + '\n';
   for (const seg of segments) {
@@ -750,74 +785,18 @@ function clampPmPos(doc: PMNode, pos: number): number {
   return Math.max(0, Math.min(doc.content.size, pos));
 }
 
-function serializeMarks(text: string, marks: readonly Mark[]): string {
-  if (!text) return '';
-
-  // Handle code mark separately (no inner markdown formatting)
-  const codeMark = marks.find((m) => m.type.name === 'code');
-  let result = text;
-
-  if (codeMark) {
-    const backticks = result.match(/`+/g);
-    const maxLen = backticks ? Math.max(...backticks.map((b) => b.length)) : 0;
-    const fence = '`'.repeat(maxLen + 1);
-    const pad = result.startsWith('`') || result.endsWith('`') ? ' ' : '';
-    result = `${fence}${pad}${result}${pad}${fence}`;
-  }
-
-  // Sort remaining marks predictably
-  const linkMark = marks.find((m) => m.type.name === 'link');
-  const otherMarks = marks.filter((m) => m.type.name !== 'code' && m.type.name !== 'link');
-
-  for (const mark of otherMarks) {
-    switch (mark.type.name) {
-      case 'bold':
-        result = `**${result}**`;
-        break;
-      case 'italic':
-        result = `*${result}*`;
-        break;
-      case 'strike':
-        result = `~~${result}~~`;
-        break;
-      case 'highlight':
-        result = `==${result}==`;
-        break;
-      case 'underline':
-        result = `<u>${result}</u>`;
-        break;
-      case 'ribbonInk': {
-        const ink = mark.attrs.color;
-        if (ink === 'red' || ink === 'sepia') {
-          result = `<span data-tw-ink="${ink}">${result}</span>`;
-        }
-        break;
-      }
-    }
-  }
-
-  if (linkMark) {
-    const href = linkMark.attrs.href || '';
-    result = `[${result}](${href})`;
-  }
-
-  return result;
-}
-
 function serializeInline(node: PMNode): string {
   let out = '';
   node.forEach((child) => {
     if (child.isText) {
-      out += serializeMarks(child.text || '', child.marks);
+      out += serializeMarksWithOffset(child.text || '', child.marks).rendered;
     } else if (child.type.name === 'hardBreak') {
       out += '  \n';
     } else if (child.type.name === 'mathInline') {
       out += `$${child.attrs.latex || ''}$`;
     } else if (child.type.name === 'image') {
-      const alt = child.attrs.alt || '';
-      const src = child.attrs.rawSrc || child.attrs.src || '';
-      const title = child.attrs.title ? ` "${child.attrs.title}"` : '';
-      out += `![${alt}](${src}${title})`;
+      const { alt, rawSrc, src, title } = child.attrs;
+      out += imageMarkdown(alt || '', rawSrc || src || '', title);
     } else {
       out += serializeInline(child);
     }
@@ -825,160 +804,6 @@ function serializeInline(node: PMNode): string {
   return out;
 }
 
-function serializeTable(node: PMNode): string {
-  const rows: { cells: string[]; aligns: (string | null)[] }[] = [];
-
-  node.forEach((row) => {
-    if (row.type.name !== 'tableRow') return;
-    const cells: string[] = [];
-    const aligns: (string | null)[] = [];
-    row.forEach((cell) => {
-      const parts: string[] = [];
-      cell.forEach((child) => {
-        parts.push(serializeInline(child).replace(/\|/g, '\\|').replace(/\n/g, '<br>'));
-      });
-      cells.push(parts.join('<br>').trim());
-      aligns.push(cell.attrs.textAlign || null);
-    });
-    rows.push({ cells, aligns });
-  });
-
-  if (rows.length === 0) return '';
-
-  const colCount = Math.max(...rows.map((r) => r.cells.length));
-  const colWidths = Array.from({ length: colCount }, (_, colIdx) => {
-    return Math.max(3, ...rows.map((r) => (r.cells[colIdx] || '').length));
-  });
-
-  const formatRow = (cells: string[]) => {
-    const padded = Array.from({ length: colCount }, (_, idx) => {
-      const val = cells[idx] || '';
-      return val.padEnd(colWidths[idx], ' ');
-    });
-    return `| ${padded.join(' | ')} |`;
-  };
-
-  const aligns = rows[0].aligns;
-  const separator = Array.from({ length: colCount }, (_, idx) => {
-    const align = aligns[idx];
-    const width = colWidths[idx];
-    if (align === 'center') return `:${'-'.repeat(Math.max(1, width - 2))}:`;
-    if (align === 'right') return `${'-'.repeat(Math.max(1, width - 1))}:`;
-    if (align === 'left') return `:${'-'.repeat(Math.max(1, width - 1))}`;
-    return '-'.repeat(width);
-  });
-
-  const lines: string[] = [];
-  lines.push(formatRow(rows[0].cells));
-  lines.push(`| ${separator.join(' | ')} |`);
-  for (let i = 1; i < rows.length; i++) {
-    lines.push(formatRow(rows[i].cells));
-  }
-  return lines.join('\n');
-}
-
-function serializeListItem(item: PMNode, prefix: string, indent: string): string {
-  const blocks: string[] = [];
-  const continuationIndent = indent + ' '.repeat(prefix.length);
-
-  item.forEach((child, _offset, idx) => {
-    if (child.type.name === 'bulletList' || child.type.name === 'orderedList' || child.type.name === 'taskList') {
-      blocks.push(serializeBlock(child, continuationIndent));
-    } else {
-      const rendered = serializeBlock(child, '');
-      const lines = rendered.split('\n');
-      if (idx === 0) {
-        const first = `${indent}${prefix}${lines[0]}`;
-        const rest = lines.slice(1).map((l) => (l ? `${continuationIndent}${l}` : ''));
-        blocks.push([first, ...rest].join('\n'));
-      } else {
-        blocks.push(lines.map((l) => (l ? `${continuationIndent}${l}` : '')).join('\n'));
-      }
-    }
-  });
-
-  return blocks.join('\n');
-}
-
-function serializeBlock(node: PMNode, indent = ''): string {
-  switch (node.type.name) {
-    case 'heading': {
-      const level = node.attrs.level || 1;
-      return `${'#'.repeat(level)} ${serializeInline(node)}`;
-    }
-    case 'paragraph': {
-      return serializeInline(node);
-    }
-    case 'blockquote': {
-      const inner: string[] = [];
-      node.forEach((child) => {
-        inner.push(serializeBlock(child, ''));
-      });
-      return inner
-        .join('\n\n')
-        .split('\n')
-        .map((line) => (line ? `> ${line}` : '>'))
-        .join('\n');
-    }
-    case 'bulletList': {
-      const items: string[] = [];
-      node.forEach((item) => {
-        items.push(serializeListItem(item, '- ', indent));
-      });
-      return items.join('\n');
-    }
-    case 'orderedList': {
-      const start = node.attrs.start || 1;
-      const items: string[] = [];
-      let index = start;
-      node.forEach((item) => {
-        items.push(serializeListItem(item, `${index}. `, indent));
-        index++;
-      });
-      return items.join('\n');
-    }
-    case 'taskList': {
-      const items: string[] = [];
-      node.forEach((item) => {
-        const check = item.attrs.checked ? '[x]' : '[ ]';
-        items.push(serializeListItem(item, `- ${check} `, indent));
-      });
-      return items.join('\n');
-    }
-    case 'codeBlock': {
-      const lang = node.attrs.language || '';
-      const text = node.textContent || '';
-      const backticks = text.match(/`{3,}/g);
-      const maxLen = backticks ? Math.max(...backticks.map((b) => b.length)) : 2;
-      const fence = '`'.repeat(Math.max(3, maxLen + 1));
-      return `${fence}${lang}\n${text}\n${fence}`;
-    }
-    case 'mathBlock': {
-      const latex = (node.attrs.latex || '').trim();
-      return `$$\n${latex}\n$$`;
-    }
-    case 'horizontalRule': {
-      return '---';
-    }
-    case 'table': {
-      return serializeTable(node);
-    }
-    case 'image': {
-      const alt = node.attrs.alt || '';
-      const src = node.attrs.rawSrc || node.attrs.src || '';
-      const title = node.attrs.title ? ` "${node.attrs.title}"` : '';
-      return `![${alt}](${src}${title})`;
-    }
-    default: {
-      return serializeInline(node);
-    }
-  }
-}
-
 export function prosemirrorToMarkdown(doc: PMNode): string {
-  const blocks: string[] = [];
-  doc.forEach((child) => {
-    blocks.push(serializeBlock(child));
-  });
-  return blocks.join('\n\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+  return serializeProsemirrorWithMap(doc).markdown;
 }

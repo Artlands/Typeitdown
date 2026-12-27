@@ -63,18 +63,26 @@ struct TypeitdownApp: App {
             MainWindowView(appState: appState)
                 .onAppear {
                     appDelegate.appState = appState
+                    #if !APP_STORE
+                    appState.updater.checkOnLaunchIfNeeded()
+                    #endif
                 }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1120, height: 760)
         .commands {
-            // MARK: App Menu -> Support
+            #if !APP_STORE
+            // MARK: App Menu -> Updates & Support
             CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    appState.checkForUpdates()
+                }
                 Divider()
                 Button("Support Typeitdown (GitHub Sponsors)…") {
                     appState.isSupportSheetPresented = true
                 }
             }
+            #endif
 
             // MARK: File Menu
             CommandGroup(replacing: .newItem) {
@@ -304,6 +312,16 @@ struct TypeitdownApp: App {
                 Button(appState.isCheatsheetVisible ? "Hide Markdown Cheatsheet" : "Show Markdown Cheatsheet") {
                     appState.isCheatsheetVisible.toggle()
                 }
+                Button("Typeitdown Help") {
+                    NSWorkspace.shared.open(URL(string: "https://github.com/Artlands/Typeitdown/blob/main/SUPPORT.md")!)
+                }
+                Button("Privacy Policy") {
+                    NSWorkspace.shared.open(URL(string: "https://github.com/Artlands/Typeitdown/blob/main/PRIVACY.md")!)
+                }
+                #if !APP_STORE
+                Button("Check for Updates…") {
+                    appState.checkForUpdates()
+                }
                 Divider()
                 Button("Support Typeitdown…") {
                     appState.isSupportSheetPresented = true
@@ -314,6 +332,7 @@ struct TypeitdownApp: App {
                 Button("Donate via PayPal") {
                     NSWorkspace.shared.open(SupportLinks.paypal)
                 }
+                #endif
             }
         }
     }

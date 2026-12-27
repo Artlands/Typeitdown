@@ -1,3 +1,4 @@
+#if !APP_STORE
 import AppKit
 import CoreImage.CIFilterBuiltins
 import SwiftUI
@@ -167,3 +168,4 @@ struct SupportView: View {
         return NSImage(cgImage: cgImage, size: NSSize(width: scaled.extent.width, height: scaled.extent.height))
     }
 }
+#endif

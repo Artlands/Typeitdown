@@ -6,6 +6,16 @@ export SWIFTPM_MODULECACHE_OVERRIDE="${SWIFTPM_MODULECACHE_OVERRIDE:-/tmp/swiftp
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
+SWIFT_FLAGS=(-c release --disable-sandbox --package-path "$ROOT_DIR")
+case "${DISTRIBUTION:-local}" in
+  local) ;;
+  direct) BUILD_DIR="$BUILD_DIR/direct" ;;
+  store)
+    BUILD_DIR="$BUILD_DIR/store"
+    SWIFT_FLAGS+=(-Xswiftc -DAPP_STORE --scratch-path "$ROOT_DIR/.build/store")
+    ;;
+  *) echo "Expected DISTRIBUTION=local, direct, or store" >&2; exit 1 ;;
+esac
 APP_BUNDLE="$BUILD_DIR/Typeitdown.app"
 CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
@@ -18,9 +28,9 @@ fi
 npm run build --prefix "$ROOT_DIR/WebEditor"
 
 echo "2/4 Building Swift macOS executable (release)..."
-swift build -c release --disable-sandbox --package-path "$ROOT_DIR"
+swift build "${SWIFT_FLAGS[@]}"
 
-BIN_PATH="$(swift build -c release --disable-sandbox --show-bin-path --package-path "$ROOT_DIR")/Typeitdown"
+BIN_PATH="$(swift build "${SWIFT_FLAGS[@]}" --show-bin-path)/Typeitdown"
 
 echo "3/4 Packaging Typeitdown.app..."
 rm -rf "$APP_BUNDLE"
@@ -30,11 +40,9 @@ cp "$BIN_PATH" "$MACOS_DIR/Typeitdown"
 cp -R "$ROOT_DIR/Sources/Typeitdown/Resources/WebEditor" "$RESOURCES_DIR/WebEditor"
 cp "$ROOT_DIR/Sources/Typeitdown/Resources/SampleWelcome.md" "$RESOURCES_DIR/SampleWelcome.md"
 
-# Copy SwiftPM resource bundle if generated alongside binary
-SPM_BUNDLE="$(swift build -c release --disable-sandbox --show-bin-path --package-path "$ROOT_DIR")/Typeitdown_Typeitdown.bundle"
-if [ -d "$SPM_BUNDLE" ]; then
-  cp -R "$SPM_BUNDLE" "$RESOURCES_DIR/"
-fi
+cp "$ROOT_DIR/distribution/PrivacyInfo.xcprivacy" "$RESOURCES_DIR/"
+
+node "$ROOT_DIR/scripts/dependency-notices.mjs" > "$RESOURCES_DIR/ThirdPartyNotices.txt"
 
 # Generate AppIcon.icns directly
 swift -module-cache-path "$SWIFTPM_MODULECACHE_OVERRIDE" "$ROOT_DIR/scripts/generate-icon.swift" "$RESOURCES_DIR/AppIcon.icns"
@@ -61,9 +69,13 @@ cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.1</string>
+    <string>1.0.2</string>
     <key>CFBundleVersion</key>
-    <string>2</string>
+    <string>3</string>
+    <key>CFBundleSupportedPlatforms</key>
+    <array><string>MacOSX</string></array>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.productivity</string>
     <key>LSMinimumSystemVersion</key>
@@ -100,8 +112,28 @@ cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
 </plist>
 EOF
 
-echo "4/4 Ad-hoc signing Typeitdown.app..."
-codesign --force --deep --sign - "$APP_BUNDLE"
-touch "$APP_BUNDLE"
+if [[ "${DISTRIBUTION:-local}" == store ]]; then
+  info="$CONTENTS_DIR/Info.plist"
+  plutil -insert DTPlatformName -string macosx "$info"
+  plutil -insert DTSDKName -string "macosx$(xcrun --sdk macosx --show-sdk-version)" "$info"
+  plutil -insert DTSDKBuild -string "$(xcrun --sdk macosx --show-sdk-build-version)" "$info"
+  plutil -insert DTXcodeBuild -string "$(xcodebuild -version | awk '/Build version/{print $3}')" "$info"
+  plutil -insert DTXcode -string "$(xcodebuild -version | awk -F'[ .]' '/^Xcode /{printf "%02d%d%d", $2, $3, $4}')" "$info"
+  plutil -insert BuildMachineOSBuild -string "$(sw_vers -buildVersion)" "$info"
+fi
 
+echo "4/4 Signing Typeitdown.app..."
+case "${DISTRIBUTION:-local}" in
+  local) codesign --force --sign - "$APP_BUNDLE" ;;
+  direct)
+    codesign --force --timestamp --options runtime --sign "${DEVELOPER_ID:?Set DEVELOPER_ID}" "$APP_BUNDLE"
+    ;;
+  store)
+    codesign --force --options runtime --entitlements "$ROOT_DIR/distribution/AppStore.entitlements" \
+      --sign "${APP_IDENTITY:?Set APP_IDENTITY}" "$APP_BUNDLE"
+    productbuild --component "$APP_BUNDLE" /Applications --sign "${INSTALLER_IDENTITY:?Set INSTALLER_IDENTITY}" \
+      "$BUILD_DIR/Typeitdown.pkg"
+    ;;
+esac
+codesign --verify --deep --strict "$APP_BUNDLE"
 echo "Done! App bundle ready at: $APP_BUNDLE"

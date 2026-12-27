@@ -3,6 +3,7 @@ import './styles/themes.css';
 import { WysiwygController, type DocumentStats, type OutlineItem } from './editor/wysiwyg';
 import { SourceController } from './editor/source';
 import { TypewriterStageController, type TypewriterModelId } from './editor/typewriterStage';
+import { imageMarkdown } from './editor/markdown';
 import { configureMermaid } from './editor/extensions';
 
 declare global {
@@ -36,6 +37,7 @@ class TypeitdownBridge {
   private sourceContainer: HTMLElement;
   private isSourceMode = false;
   private currentTheme: ThemeName = 'github';
+  private documentID: string | null = null;
   private changeDebounce: number | null = null;
   private suppressScrollRatchetUntil = 0;
   private lastSearch = { query: '', caseSensitive: false, useRegex: false };
@@ -237,23 +239,27 @@ class TypeitdownBridge {
   }
 
   private scheduleNativeContentSync() {
-    postToNative('dirtyChanged', { isDirty: true });
+    postToNative('dirtyChanged', { documentID: this.documentID });
     if (this.changeDebounce !== null) window.clearTimeout(this.changeDebounce);
     this.changeDebounce = window.setTimeout(() => {
-      postToNative('contentChanged', { markdown: this.getMarkdown() });
+      postToNative('contentChanged', { documentID: this.documentID, markdown: this.getMarkdown() });
     }, 250);
   }
 
-  public loadMarkdown(markdown: string) {
+  public loadMarkdown(markdown: string, documentID: string) {
+    this.documentID = null;
     if (this.changeDebounce !== null) {
       window.clearTimeout(this.changeDebounce);
       this.changeDebounce = null;
     }
     if (this.isSourceMode) {
+      this.wysiwyg.setMarkdown('');
       this.source.setMarkdown(markdown);
     } else {
+      this.source.setMarkdown('');
       this.wysiwyg.setMarkdown(markdown);
     }
+    this.documentID = documentID;
     this.suppressScrollRatchetUntil = performance.now() + 400;
     this.wysiwygContainer.scrollTop = 0;
     this.sourceContainer.scrollTop = 0;
@@ -268,6 +274,10 @@ class TypeitdownBridge {
       this.typewriterStage.resetScrollAnchor(activeScroller.scrollTop);
       this.syncCarriage();
     });
+  }
+
+  public getDocumentMarkdown(documentID: string): string | null {
+    return this.documentID === documentID ? this.getMarkdown() : null;
   }
 
   public getMarkdown(): string {
@@ -475,7 +485,7 @@ class TypeitdownBridge {
           const src = payload?.src || '';
           const alt = payload?.alt || '';
           if (src) {
-            this.source.insertText(`![${alt}](${src})`);
+            this.source.insertText(imageMarkdown(alt, src));
           }
           break;
         }
@@ -553,16 +563,7 @@ class TypeitdownBridge {
       // Wait briefly for any Mermaid diagrams to finish async SVG rendering
       await new Promise((resolve) => window.setTimeout(resolve, 400));
     }
-    return this.getStandaloneHtml(title, true);
-  }
-
-  public getStandaloneHtml(title: string, skipSourceSync = false): string {
-    // Ensure WYSIWYG DOM is up to date even if currently in Source Mode (unless already synced above)
-    if (this.isSourceMode && !skipSourceSync) {
-      this.wysiwyg.setMarkdown(this.source.getMarkdown());
-    }
-
-    const bodyHtml = this.wysiwyg.getExportBodyHtml();
+    const bodyHtml = await this.wysiwyg.getExportBodyHtml();
     // Collect active stylesheets (theme CSS + KaTeX CSS) for offline standalone export
     let collectedCss = '';
     for (const sheet of Array.from(document.styleSheets)) {
@@ -596,7 +597,9 @@ class TypeitdownBridge {
       background-color: var(--tw-paper-bg);
       background-image:
         linear-gradient(90deg, transparent 0, transparent 54px, var(--tw-margin-rule) 54px, var(--tw-margin-rule) 55px, transparent 55px),
-        repeating-linear-gradient(180deg, rgba(120, 102, 74, 0.018) 0px, rgba(120, 102, 74, 0.018) 1px, transparent 1px, transparent 4px);
+        var(--tw-paper-grain);
+      background-size: 100% 100%, 180px 180px;
+      background-repeat: no-repeat, repeat;
       color: var(--tw-ink);
       font-family: var(--tw-font);
       border: 1px solid var(--tw-paper-edge);
