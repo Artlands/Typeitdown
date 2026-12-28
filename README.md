@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-35383d?logo=apple&amp;logoColor=white" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-6.0%2B-e85535?logo=swift&amp;logoColor=white" alt="Swift 6.0 or later">
   <a href="https://github.com/Artlands/Typeitdown/releases/latest"><img src="https://img.shields.io/github/v/release/Artlands/Typeitdown?color=35383d&amp;logo=github&amp;logoColor=white" alt="Latest release"></a>
+  <a href="https://github.com/Artlands/Typeitdown/releases"><img src="https://img.shields.io/github/downloads/Artlands/Typeitdown/total?label=asset%20downloads&amp;color=087C60" alt="Total GitHub release asset downloads" title="Downloads of all release files, including checksums"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-087C60" alt="MIT License"></a>
 </p>
 <p align="center">
