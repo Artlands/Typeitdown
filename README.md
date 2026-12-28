@@ -1,121 +1,147 @@
-# Typeitdown
-
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
-[![Donate via PayPal](https://img.shields.io/badge/PayPal-paypal.me%2Flijie0416-00457C?logo=paypal&logoColor=white)](https://paypal.me/lijie0416)
-[![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white)](https://github.com/Artlands/Typeitdown/releases)
-
-A native macOS Markdown editor inspired by [Typora](https://typora.io/), combining a lightweight **SwiftUI / AppKit** macOS shell with an offline **Visual & Source Code** Markdown editor and an authentic mechanical **Typewriter Mode**.
-
 <p align="center">
-  <img src="docs/images/typewriter-demo.gif" alt="Typeitdown Mechanical Typewriter Mode Demo — live keystrokes, per-key steel typebars, red ribbon ink, carriage return, and platen knob scrolling" width="820" />
+  <img src="docs/images/typeitdown.png" width="96" alt="Typeitdown icon">
+</p>
+<h1 align="center">Typeitdown</h1>
+<p align="center">Write Markdown offline on your Mac, with an optional mechanical typewriter.</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14%2B-35383d?logo=apple&amp;logoColor=white" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Swift-6.0%2B-e85535?logo=swift&amp;logoColor=white" alt="Swift 6.0 or later">
+  <a href="https://github.com/Artlands/Typeitdown/releases/latest"><img src="https://img.shields.io/github/v/release/Artlands/Typeitdown?color=35383d&amp;logo=github&amp;logoColor=white" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-087C60" alt="MIT License"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/sponsors/Artlands"><img src="https://img.shields.io/badge/Sponsor-Artlands-bf3978?logo=githubsponsors&amp;logoColor=white" alt="Sponsor Artlands"></a>
+  <a href="https://paypal.me/lijie0416"><img src="https://img.shields.io/badge/PayPal-paypal.me%2Flijie0416-00457C?logo=paypal&amp;logoColor=white" alt="Donate via PayPal"></a>
 </p>
 
-## Typewriter Models
+<p align="center">
+  <img src="docs/images/typewriter-demo.gif" width="820" alt="Typeitdown in Typewriter Mode. Each keystroke swings a typebar against the ribbon, and the carriage returns at the end of the line.">
+</p>
 
-Switch instantly between three handcrafted vintage mechanical typewriters (`View → Typewriter Model` or the chassis swatch selector), each with its own hardware finish, keycap geometry, desk & archival paper stock, and synthesized mechanical acoustics:
+Typeitdown is a free, open-source Markdown editor inspired by
+[Typora](https://typora.io/). Type `# ` to start a heading or `**bold**` to
+format a word. Press **⌘/** to see the Markdown source and press it again
+to return to the same spot in the formatted document.
 
-| Classic Enamel (1950s) | Valentine Red (1969) | Royal Brass (1920s) |
-| :---: | :---: | :---: |
-| ![Classic Enamel (1950s)](docs/images/typewriter-classic.png) | ![Valentine Red (1969)](docs/images/typewriter-valentine.png) | ![Royal Brass (1920s)](docs/images/typewriter-brass.png) |
-| *Hammered sage-charcoal enamel, chrome bezels, cream glass-topped round keys & archival warm cotton stock* | *Glossy vermilion ABS shell, pop-orange ribbon spools, concave matte-black squircle keys & crisp studio paper* | *Piano-black japanned cast iron, gold pinstripes, antique brass hardware, gilded black glass keys & aged parchment* |
+Press **F9** to write on a mechanical typewriter. Change the ink mid-sentence,
+turn the platen knobs to scroll the paper, or pull the carriage return lever.
 
-## Features
+## Get started
 
-- **Seamless Visual Editing + Source Code Mode (`⌘/`)**
-  - Type Markdown naturally (`# `, `**bold**`, `- [ ] `, ```` ```swift ````, `$$`, `$E=mc^2$`) and see instant rich formatting.
-  - Switch seamlessly to a syntax-highlighted **CodeMirror 6** Source Code editor with `⌘/`, preserving exact caret position in both directions.
-- **Mechanical Typewriter Mode (`F9`)**
-  - Three vintage mechanical typewriters—**Classic Enamel (1950s)**, **Valentine Red (1969)**, and **Royal Brass (1920s)**—each with distinct offline synthesized mechanical audio.
-  - Features an interactive sculpted carriage return lever, **scroll-animated knurled platen knobs** (drag or scroll either knob to feed paper), counter-rotating paper-bail pinch rollers, a **33-bar forged steel typebar basket** where each key swings its own individual bar out of the fan, rotating perforated ribbon spools, tracking ribbon vibrator, and per-character **Black / Red / Sepia** ribbon ink.
-- **Workspace File Tree & Live Document Outline (`⇧⌘L`)**
-  - Open any folder (`⇧⌘O`), filter files, create/rename/trash Markdown files & subfolders, or jump across headings in a live-tracked outline.
-- **Themes, Focus Mode & Immersive Full Screen**
-  - **Themes**: GitHub, Light, Dark, and Newsprint.
-  - **Focus Mode (`F8`)**: Dims surrounding paragraphs.
-  - **Immersive Full Screen (`⌃⌘F`)**: Edge-to-edge canvas with auto-hiding sidebar and hover-reveal floating bars.
-  - **Proportional Paper Zoom (`⌘+` / `⌘-` / `⌃⌘0`)**: Scales the paper and typewriter from `70%` to `200%` without reflowing text.
-- **Markdown Cheatsheet (`⇧⌘M`)**
-  - Toggleable side reference panel (styled as a taped, draggable paper note in Typewriter Mode) covering headings, inline formatting, lists, links, tables, math, and Mermaid diagrams with click-to-copy syntax.
-- **Rich Blocks & 1:1 Export**
-  - Syntax-highlighted code blocks, interactive aligned tables, offline KaTeX math (`$...$` and `$$...$$`), live Mermaid diagrams, clickable task lists, and drag-and-drop for `.md` files & local images.
-  - **Export to Paginated PDF (`⌥⌘E`)** (matching the active Typewriter archival paper & margin rule 1:1 when in Typewriter Mode) and **Standalone HTML (`⇧⌥⌘E`)**, Find & Replace (`⌘F` / `⌥⌘F`), and live Word/Character/Reading Time statistics.
+Typeitdown runs on Apple silicon Macs with **macOS 14 Sonoma or later**.
 
-## Download
+1. [Download Typeitdown v1.0.2](https://github.com/Artlands/Typeitdown/releases/download/v1.0.2/Typeitdown-1.0.2-macOS-arm64.zip)
+   and unzip it. The app is signed with Developer ID and notarized by Apple.
+2. Move **Typeitdown.app** to Applications and open it.
+3. Press **⌘N** to start a document or **⇧⌘O** to open a folder of Markdown files.
 
-### Homebrew (macOS 14+ Apple Silicon)
+<details>
+<summary>Install with Homebrew</summary>
 
-```bash
+```sh
 brew tap artlands/typeitdown https://github.com/Artlands/Typeitdown
 brew install --cask typeitdown
 ```
 
-To upgrade later:
+To install a newer version, run `brew upgrade --cask typeitdown`.
 
-```bash
-brew upgrade --cask typeitdown
-```
+</details>
 
-### Update notifications for GitHub and Homebrew builds
+## Using Typeitdown
 
-Use **Typeitdown → Check for Updates…** to check GitHub Releases. Automatic checks run at launch at most once per day after a successful check. You can turn them off in the update window. Install releases manually from GitHub or use Homebrew. The app does not replace its own bundle.
+### Editing and export
 
-### Direct Download
+| Action | Shortcut |
+| --- | --- |
+| Switch between visual editing and source code | **⌘/** |
+| Show or hide the sidebar | **⇧⌘L** |
+| Jump to the document outline or file tree | **⌃⌘1** or **⌃⌘2** |
+| Open the Markdown cheatsheet and click an example to copy it | **⇧⌘M** |
+| Dim the paragraphs around the one you’re editing | **F8** |
+| Enter or leave full screen | **⌃⌘F** |
+| Zoom in, zoom out, or reset to actual size | **⌘=**, **⌘−**, or **⌃⌘0** |
+| Find or replace text | **⌘F** or **⌥⌘F** |
+| Export a paginated PDF or standalone HTML file | **⌥⌘E** or **⇧⌥⌘E** |
 
-Download the latest macOS app bundle from [GitHub Releases](https://github.com/Artlands/Typeitdown/releases).
+Use the sidebar to filter, create, rename, or delete files and folders.
+Drag Markdown files or local images into the editor. Typeitdown renders
+code blocks, tables, task lists, KaTeX math, and Mermaid diagrams offline.
+The status bar shows word count, character count, and estimated reading time.
 
-Starting with v1.0.2, the ZIP contains a Developer ID–signed app notarized by Apple. Unzip it and drag Typeitdown to Applications.
+Choose **GitHub**, **Light**, **Dark**, or **Newsprint** from **Themes**.
+Zoom scales the page from 70% to 200% without changing line breaks.
 
-[Help and support](SUPPORT.md) · [Privacy policy](PRIVACY.md)
+### Typewriter models
 
-> Typeitdown is completely free and open source. Enjoying it? [**Sponsor on GitHub ♡**](https://github.com/sponsors/Artlands) or [**Donate via PayPal**](https://paypal.me/lijie0416).
+Press **F9** to toggle Typewriter Mode. Switch models in **View → Typewriter
+Model** or use the color swatches on the typewriter. Each model has its own
+keys, paper, and locally synthesized sounds.
 
-## Building & Running from Source
+| Classic Enamel (1950s) | Valentine Red (1969) | Royal Brass (1920s) |
+| :---: | :---: | :---: |
+| ![Classic Enamel](docs/images/typewriter-classic.png) | ![Valentine Red](docs/images/typewriter-valentine.png) | ![Royal Brass](docs/images/typewriter-brass.png) |
+| Sage enamel, cream keys, and cotton paper | Red shell, black keys, and bright white paper | Brass fittings, gold trim, and aged parchment |
 
-Requires **macOS 14+**, **Xcode / Swift 6.0+**, and **Node.js 18+**.
+Watch the ribbon spools turn as you type. Each keystroke lifts one of 33
+typebars, and you can switch between black, red, and sepia ink for individual
+characters. Drag or scroll either platen knob to feed the paper. The Markdown
+cheatsheet becomes a note you can drag out of the way.
 
-### Build the standalone macOS app bundle (`build/Typeitdown.app`)
+Export a PDF in Typewriter Mode to keep the paper and margin line.
 
-```bash
+### Updates
+
+GitHub and Homebrew builds check [GitHub Releases](https://github.com/Artlands/Typeitdown/releases/latest)
+at launch, at most once a day after a successful check. Choose **Typeitdown →
+Check for Updates…** to check manually or turn off automatic checks.
+Install updates from GitHub or with Homebrew.
+
+## Support
+
+[Get help](SUPPORT.md) · [Report a bug or suggest a feature](https://github.com/Artlands/Typeitdown/issues/new) · [Privacy policy](PRIVACY.md)
+
+If Typeitdown helps you write, you can support development through
+[GitHub Sponsors](https://github.com/sponsors/Artlands) or
+[PayPal](https://paypal.me/lijie0416).
+
+In GitHub and Homebrew builds, choose **Help → Support Typeitdown…** or
+click the heart in the status bar to find both options.
+
+## Development
+
+<details>
+<summary>Build from source with Swift 6.0 or later and Node.js 18 or later</summary>
+
+Install Xcode and Node.js, then run these commands in Terminal.
+
+```sh
+git clone https://github.com/Artlands/Typeitdown.git
+cd Typeitdown
 ./scripts/build-app.sh
 open build/Typeitdown.app
 ```
 
-### Development
+To run with Swift Package Manager, build the editor assets first. From the
+repository root, run
 
-1. Install and build the WebEditor assets:
-   ```bash
-   cd WebEditor
-   npm install
-   npm run build
-   ```
-2. Build or run the macOS app via SwiftPM:
-   ```bash
-   swift run
-   ```
-
-### Regression tests
-
-From the repository root, rebuild the editor before running the macOS tests. The integration test loads the bundled editor in a real WKWebView and needs a macOS graphical session.
-
-```bash
+```sh
 npm ci --prefix WebEditor
 npm run build --prefix WebEditor
 swift test
+swift run
 ```
 
-## Project Structure
+Rebuild the editor after changes to `WebEditor/`. The integration test
+loads the bundled editor in a WKWebView and requires a macOS graphical session.
 
-- `WebEditor/` — TypeScript + Vite editor bundle (TipTap/ProseMirror Visual editor, CodeMirror 6 Source Mode, mechanical Typewriter stage & Web Audio synthesizer, KaTeX, Mermaid, Lowlight, themes).
-- `Sources/Typeitdown/` — Native SwiftUI/AppKit macOS application, menus, sidebar, Find & Replace bar, custom `WKURLSchemeHandler`s, and PDF/HTML export.
-- `scripts/` — Icon generator (`AppIcon.icns`) and `.app` bundler.
-- `Casks/` — Homebrew Cask formula (`typeitdown.rb`).
-- `docs/images/` — README showcase figures and animated typewriter demo.
+</details>
 
-## Support
+The [SwiftUI and AppKit app](Sources/Typeitdown/) handles windows, menus,
+file access, and export. The [web editor](WebEditor/) uses Tiptap and
+ProseMirror for visual editing, CodeMirror 6 for source code, and Web Audio
+for the typewriter. The [build scripts](scripts/) generate the icon and
+app bundle. The [Homebrew cask](Casks/typeitdown.rb) tracks downloadable builds.
 
-Typeitdown is free and open source. If it makes your writing more enjoyable, consider sponsoring development:
+## License
 
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-Artlands-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Artlands)
-[![Donate via PayPal](https://img.shields.io/badge/Donate%20via%20PayPal-paypal.me%2Flijie0416-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/lijie0416)
-
-You can also click the **♡ Sponsor** button at the top of this repository, or open **Help → Support Typeitdown…** (or the ♡ icon in the status bar) in the GitHub and Homebrew builds.
+[MIT License](LICENSE) · Copyright © 2026 Artlands
